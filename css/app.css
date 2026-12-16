@@ -462,3 +462,61 @@ dialog.modal { border: 0; border-radius: 22px; box-shadow: 0 30px 80px -20px rgb
   .nav a { white-space: nowrap; }
   .who { margin-left: auto; }
 }
+
+/* ---------------------------------------------------------------- People & Access (System Administrator) */
+.lede-sm { max-width: 62ch; margin: 0 0 1rem; font-size: 1.02rem; }
+.chip { display: inline-block; font: 700 .78rem/1.2 var(--body); padding: .2rem .55rem; border-radius: 999px; margin: .1rem .15rem .1rem 0; white-space: nowrap; }
+.chip-role { background: var(--blue-soft); color: var(--blue-deep); }
+.chip-key { background: var(--sun); color: var(--blue-ink); box-shadow: inset 0 0 0 1.5px var(--blue-ink); }
+.row-muted th, .row-muted td { color: var(--grey); background: var(--grey-soft); }
+.fs { border: 1.5px solid var(--line); border-radius: 12px; padding: .7rem .9rem .8rem; margin: .4rem 0 .9rem; }
+.fs legend { font: 700 .95rem var(--display); padding: 0 .35rem; color: var(--blue-deep); }
+.role-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .45rem; }
+.role-checks.two { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.role-check { display: flex; gap: .55rem; align-items: flex-start; padding: .55rem .6rem; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; background: #fff; }
+.role-check:has(input:checked) { border-color: var(--blue); background: var(--blue-soft); }
+.role-check input { width: 1.2rem; height: 1.2rem; min-height: 0; margin-top: .15rem; accent-color: var(--blue); flex: none; }
+.role-check > span { display: flex; flex-direction: column; gap: .1rem; }
+.role-check .small { line-height: 1.3; }
+.help summary { cursor: pointer; font: 700 1rem var(--display); color: var(--blue-deep); min-height: 44px; display: flex; align-items: center; }
+.role-list { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: .6rem 0; }
+.role-list dt { font-weight: 700; } .role-list dd { margin: 0; }
+@media (max-width: 640px) { .role-list { grid-template-columns: 1fr; } .role-list dd { margin-bottom: .4rem; } }
+
+/* ---------------------------------------------------------------- Who is signed in (always visible) */
+.whoami { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; padding: .5rem clamp(1rem, 3vw, 2rem); background: var(--sun-soft); border-bottom: 1.5px solid #E8C440; color: var(--blue-ink); font-size: .95rem; }
+.whoami-avatar { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--blue); color: #fff; font: 700 .8rem/1 var(--display); flex: none; }
+.whoami-role { background: var(--sun); padding: .05rem .45rem; border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--blue-ink); }
+.whoami-hint { color: var(--grey); }
+
+/* ---------------------------------------------------------------- Coordinator: scope switch, workload cards */
+.scope-switch { display: inline-flex; border: 2px solid var(--blue-ink); border-radius: 12px; overflow: hidden; background: #fff; margin-bottom: 1rem; }
+.scope-switch .seg-btn[aria-pressed="true"] { background: var(--blue); color: #fff; }
+.tab-n { display: inline-block; min-width: 1.4em; padding: 0 .35em; border-radius: 999px; font-size: .8rem; margin-left: .3rem; }
+.tab-n-red { background: var(--red); color: #fff; }
+.toolbar-note { margin: 0; max-width: 60ch; }
+.wl-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+.wl-card { background: #fff; border: 1.5px solid var(--line); border-left: 7px solid var(--blue); border-radius: var(--radius); padding: .9rem 1rem; box-shadow: var(--shadow); }
+.wl-card.is-red { border-left-color: var(--red); } .wl-card.is-amber { border-left-color: #E89B00; }
+.wl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .8rem; }
+.wl-head h3 { margin: 0; font: 700 1.1rem var(--display); }
+.wl-flags { display: inline-flex; flex-wrap: wrap; gap: .3rem; }
+.wl-meter { display: flex; align-items: center; gap: .75rem; margin: .6rem 0 .2rem; }
+.wl-bar { flex: 1; max-width: 26rem; height: .9rem; background: var(--grey-soft); border-radius: 999px; overflow: hidden; display: flex; }
+.wl-ug { background: var(--blue); } .wl-pg { background: #E8A900; }
+.wl-num { font-size: .95rem; }
+.key { display: inline-block; width: .7rem; height: .7rem; border-radius: 3px; margin-right: .25rem; vertical-align: -1px; }
+.key-ug { background: var(--blue); } .key-pg { background: #E8A900; }
+.wl-sub { margin: .2rem 0 .6rem; }
+table.data.compact td, table.data.compact th { padding: .35rem .5rem; }
+.row-yours td, .row-yours th { background: var(--sun-pale); }
+.ovr-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: .5rem 0; padding: .5rem .7rem; border-radius: 10px; background: var(--blue-soft); }
+.ovr-need { background: var(--red-soft); } .ovr-more_info { background: var(--amber-bg); } .ovr-declined { background: var(--grey-soft); }
+.lvl { font: 700 .75rem var(--body); padding: .1rem .4rem; border-radius: 6px; }
+.lvl-UG { background: var(--blue-soft); color: var(--blue-deep); } .lvl-PG { background: var(--sun-soft); color: var(--amber); }
+.wl-list > li, .wl-card { min-width: 0; }
+.wl-meter { flex-wrap: wrap; }
+.wl-bar { min-width: 8rem; }
+@media (max-width: 640px) { .scope-switch { display: flex; } .scope-switch .seg-btn { flex: 1; } .whoami { font-size: .9rem; } }
+.toolbar .inline-field { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+.toolbar .inline-field select { max-width: min(100%, 24rem); }

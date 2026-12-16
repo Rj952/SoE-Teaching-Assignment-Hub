@@ -9,6 +9,12 @@ The demo runs entirely in the browser. To use real data with database-enforced a
 3. **Load data.**
    - For a trial, run `supabase/seed.sql` (fictional data).
    - For real use, import the School's own faculty, programmes, courses, rooms, `app_users`, `user_roles` and `programme_coordinators`.
+   - **First System Administrator.** People are added in the app by a System Administrator, so create the first one by hand in the SQL editor, using the real administrator's email:
+     ```sql
+     with u as (insert into public.app_users (email, full_name) values ('admin@your-school.example', 'Full Name') returning id)
+     insert into public.user_roles (user_id, role) select id, 'system_admin' from u;
+     ```
+     After that, add everyone else from **People & Access**. Add a second System Administrator as a back-up.
 4. **Auth settings.**
    - Turn on Email (magic link).
    - Add the site URL (for example `https://<user>.github.io/<repo>/`) to the redirect allow-list.

@@ -634,7 +634,8 @@
    "full_name": "Prof. Beverley Daley",
    "email": "director@demo-soe.example",
    "faculty_id": null,
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "14b70a15-46ab-5323-b7a4-9b8178f43060",
@@ -642,7 +643,8 @@
    "full_name": "Ms. Janelle Murray",
    "email": "ug.scheduler@demo-soe.example",
    "faculty_id": null,
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "380c541b-f876-5604-b31d-b3d2a28378d1",
@@ -650,7 +652,8 @@
    "full_name": "Mr. Andrew Ennis",
    "email": "pg.scheduler@demo-soe.example",
    "faculty_id": null,
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "64153612-28db-5ec9-a419-9ead65c7a717",
@@ -658,7 +661,17 @@
    "full_name": "Mrs. Olivia Grant-Henry",
    "email": "contracts@demo-soe.example",
    "faculty_id": null,
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
+  },
+  {
+   "id": "f4fe5861-1951-54b7-85f5-415224b4e670",
+   "key": "ADM",
+   "full_name": "Ms. Nadine Chambers",
+   "email": "hub.admin@demo-soe.example",
+   "faculty_id": null,
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "498886d0-c62e-5cd6-8419-3852617ecd40",
@@ -666,7 +679,8 @@
    "full_name": "Dr. Andre Campbell",
    "email": "andre.campbell@demo-soe.example",
    "faculty_id": "1ccb683a-b273-5454-a540-cf3bfba6fa53",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "95603474-b809-5c5c-8f95-b526a94e61cd",
@@ -674,7 +688,8 @@
    "full_name": "Dr. Simone Whyte",
    "email": "simone.whyte@demo-soe.example",
    "faculty_id": "699749fc-2f0d-5ab2-955b-a70e41a43389",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "b23c8653-940c-5275-be29-66fda430e2a8",
@@ -682,7 +697,8 @@
    "full_name": "Dr. Garfield Brown",
    "email": "garfield.brown@demo-soe.example",
    "faculty_id": "6c54b03b-6939-5109-b0ba-37786bc19943",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "785eaad0-0ee6-5a64-981c-68190369600e",
@@ -690,7 +706,8 @@
    "full_name": "Prof. Hyacinth Thompson",
    "email": "hyacinth.thompson@demo-soe.example",
    "faculty_id": "2e4d9aec-2f1b-59ee-a471-ffc92aac3325",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "e6630d96-f6f7-5238-b8bc-40a30c1cc03e",
@@ -698,7 +715,8 @@
    "full_name": "Dr. Desmond Reid",
    "email": "desmond.reid@demo-soe.example",
    "faculty_id": "ccdc44d5-e402-5010-8477-0b132b6c8b5f",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "5070b3ce-7ebd-54c6-b938-1fe31203c8d9",
@@ -706,7 +724,8 @@
    "full_name": "Dr. Natalie Edwards",
    "email": "natalie.edwards@demo-soe.example",
    "faculty_id": "d37ac7d7-4f9e-5a70-b61b-c68ff6e17984",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "f80aaba0-d41f-5101-8078-b5bfe697d726",
@@ -714,7 +733,8 @@
    "full_name": "Dr. Kevin Francis",
    "email": "kevin.francis@demo-soe.example",
    "faculty_id": "783ec85a-9e41-5f92-9ac5-c097b46be787",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "ef5b72a8-0f98-5a44-9d11-c97d0935d2bd",
@@ -722,7 +742,8 @@
    "full_name": "Dr. Paulette Morgan",
    "email": "paulette.morgan@demo-soe.example",
    "faculty_id": "335b31ff-d462-5b5d-ae9f-ee88a9c8446c",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "a626b9fc-4c11-502d-8b6d-ad166baf5e95",
@@ -730,7 +751,8 @@
    "full_name": "Dr. Winston Grant",
    "email": "winston.grant@demo-soe.example",
    "faculty_id": "07e538a0-da2e-597c-adad-ef200b5dd3ec",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "df489c00-b50e-5a59-85ac-5c225a13ac6c",
@@ -738,7 +760,8 @@
    "full_name": "Dr. Claudette Spence",
    "email": "claudette.spence@demo-soe.example",
    "faculty_id": "16afcfbd-83a0-5321-8758-3a69d89bbbde",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "b164ce24-5b0f-5e4f-abf6-272d9412504e",
@@ -746,7 +769,8 @@
    "full_name": "Dr. Marlon Bailey",
    "email": "marlon.bailey@demo-soe.example",
    "faculty_id": "cc486d80-b3dc-5d06-9c49-3b4b346eedd6",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "c18b1677-932b-59d3-906c-549c9840fe93",
@@ -754,7 +778,8 @@
    "full_name": "Dr. Sharon Williams-Lewis",
    "email": "sharon.williams-lewis@demo-soe.example",
    "faculty_id": "51662f7c-795d-5838-89aa-96a6a9f66cf4",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "6628a85e-cf8e-54a9-a012-f9302080fc73",
@@ -762,7 +787,8 @@
    "full_name": "Prof. Errol Johnson",
    "email": "errol.johnson@demo-soe.example",
    "faculty_id": "195558a7-91b1-51a2-ba5d-2438dd62e76a",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "1f291839-0d03-5d3a-853e-a7d908839820",
@@ -770,7 +796,8 @@
    "full_name": "Dr. Tanya Allen",
    "email": "tanya.allen@demo-soe.example",
    "faculty_id": "de0c3975-1cc2-5aae-9825-2b25bd423fde",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "9e4dfce2-2b34-5cc4-9d4f-f8b854ec69ed",
@@ -778,7 +805,8 @@
    "full_name": "Dr. Omar Clarke",
    "email": "omar.clarke@demo-soe.example",
    "faculty_id": "dde1dfa9-561b-5228-bcfc-d8cbede94ea5",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "26af7035-0027-53db-9a6d-418a4d7194a2",
@@ -786,7 +814,8 @@
    "full_name": "Dr. Yvonne Hall",
    "email": "yvonne.hall@demo-soe.example",
    "faculty_id": "5f5f2866-dac4-546e-809c-c08f903a02a6",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "7daad975-ce1d-58a0-b13a-d9ad673d1373",
@@ -794,7 +823,8 @@
    "full_name": "Dr. Ricardo Scott",
    "email": "ricardo.scott@demo-soe.example",
    "faculty_id": "e8f545e8-de2e-5ed7-aec4-231d8f7549f9",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "82ea5036-ff2b-50ef-bce8-a068a8d1f2ca",
@@ -802,7 +832,8 @@
    "full_name": "Dr. Annette Gordon",
    "email": "annette.gordon@demo-soe.example",
    "faculty_id": "57421565-57bb-5cbc-9fac-2de5949f4a36",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "cbe3abce-55f6-50cf-b9cc-96435bb327e7",
@@ -810,7 +841,8 @@
    "full_name": "Dr. Dwayne Wright",
    "email": "dwayne.wright@demo-soe.example",
    "faculty_id": "1c06dc1f-fb57-5316-be37-e534ddcc72f8",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "ef808e32-5721-5345-9782-765850052813",
@@ -818,7 +850,8 @@
    "full_name": "Dr. Karen Lindo",
    "email": "karen.lindo@demo-soe.example",
    "faculty_id": "338e7304-315f-5efe-81e3-03c28bef7ad7",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "533e7b2e-fe2c-5935-82f9-a085cee4d50a",
@@ -826,7 +859,8 @@
    "full_name": "Mrs. Sophia Barrett",
    "email": "sophia.barrett@demo-soe.example",
    "faculty_id": "7b476386-ebca-5a2c-9fe2-a1ae8f1b316b",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "3aac5cee-f4fb-5ecc-8de0-44fa934656f9",
@@ -834,7 +868,8 @@
    "full_name": "Mr. Leon Ferguson",
    "email": "leon.ferguson@demo-soe.example",
    "faculty_id": "f4ecb06f-bc37-573b-8093-079451167bfe",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "837926df-5ca3-5fef-adf3-c10c2302da57",
@@ -842,7 +877,8 @@
    "full_name": "Ms. Camille Powell",
    "email": "camille.powell@demo-soe.example",
    "faculty_id": "4ece843d-421b-59f7-80fb-0e29a8df60aa",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "86601957-1d7a-541c-bf35-49d1fe036bc1",
@@ -850,7 +886,8 @@
    "full_name": "Mr. Jermaine Walters",
    "email": "jermaine.walters@demo-soe.example",
    "faculty_id": "ab07b6a6-3a19-598e-b19e-23702f9ba156",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "7174f6df-4e52-53d0-b2cb-4c53618191db",
@@ -858,7 +895,8 @@
    "full_name": "Ms. Kadian Shaw",
    "email": "kadian.shaw@demo-soe.example",
    "faculty_id": "00605486-cfa4-5368-9ef1-597059d786d4",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "8bda2e65-9ee7-5373-acf6-78c117b12868",
@@ -866,7 +904,8 @@
    "full_name": "Mr. Damion Hylton",
    "email": "damion.hylton@demo-soe.example",
    "faculty_id": "bc6c1a32-509e-533d-add3-2a086ec0982b",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "d4c5e6a2-16fb-5959-b54a-12e81ff0b6cf",
@@ -874,7 +913,8 @@
    "full_name": "Ms. Tamara Facey",
    "email": "tamara.facey@demo-soe.example",
    "faculty_id": "33687156-fec0-5946-914e-d70669282ff4",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "04cccfb5-4714-51ff-8fa7-fa111e7dbb09",
@@ -882,7 +922,8 @@
    "full_name": "Mr. Courtney Dixon",
    "email": "courtney.dixon@demo-soe.example",
    "faculty_id": "8efbc33c-f9e6-5272-8373-40105f0a0e88",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "8e6886df-e6f2-5955-a65c-e7da801cd4a1",
@@ -890,7 +931,8 @@
    "full_name": "Ms. Abigail Rowe",
    "email": "abigail.rowe@demo-soe.example",
    "faculty_id": "7e9b556a-61fc-5851-889d-44849e8fc744",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   },
   {
    "id": "add6fa4e-c474-51e5-8167-26cc7456cad4",
@@ -898,7 +940,8 @@
    "full_name": "Dr. Neville Patterson",
    "email": "neville.patterson@demo-soe.example",
    "faculty_id": "8e3729fb-d601-54f0-9d33-24611b3e5539",
-   "auth_user_id": null
+   "auth_user_id": null,
+   "active": true
   }
  ],
  "user_roles": [
@@ -917,6 +960,10 @@
   {
    "user_id": "64153612-28db-5ec9-a419-9ead65c7a717",
    "role": "contracts_officer"
+  },
+  {
+   "user_id": "f4fe5861-1951-54b7-85f5-415224b4e670",
+   "role": "system_admin"
   },
   {
    "user_id": "498886d0-c62e-5cd6-8419-3852617ecd40",
@@ -2745,6 +2792,30 @@
    "override_id": null
   },
   {
+   "id": "4ba962a6-0b49-51af-8ffa-c6c3adfbac19",
+   "course_id": "6f12733f-9096-5db1-9d33-f1048fc16bdb",
+   "term_id": "2026-27-S2",
+   "section_no": "B",
+   "faculty_id": "e8f545e8-de2e-5ed7-aec4-231d8f7549f9",
+   "suggested_faculty_id": null,
+   "day": "Mon",
+   "start_time": "17:00",
+   "end_time": "20:00",
+   "room_id": null,
+   "online_link": "https://meet.example.edu/soe/lead6005-b",
+   "expected_enrolment": 15,
+   "actual_enrolment": null,
+   "cap": 20,
+   "submitted_by": "b164ce24-5b0f-5e4f-abf6-272d9412504e",
+   "submitted_at": "2026-10-15T10:00:00",
+   "status": "pending_override",
+   "needs_reassignment": false,
+   "override_approved": false,
+   "acknowledged_warnings": [],
+   "notes": "",
+   "override_id": null
+  },
+  {
    "id": "b0e01bba-2040-5c23-9f15-e3b1557c7209",
    "course_id": "b8ffac3e-7ff4-551c-8023-387d7388aadf",
    "term_id": "2026-27-S2",
@@ -2823,10 +2894,10 @@
    "section_no": "A",
    "faculty_id": "1c06dc1f-fb57-5316-be37-e534ddcc72f8",
    "suggested_faculty_id": null,
-   "day": "Mon",
+   "day": "Tue",
    "start_time": "17:00",
    "end_time": "20:00",
-   "room_id": "fa8e4b13-d489-5e2f-9474-4c7cd5cb2f41",
+   "room_id": "a8fabeab-7182-5bc8-b2bc-7c771068707f",
    "online_link": null,
    "expected_enrolment": 15,
    "actual_enrolment": null,
@@ -2847,10 +2918,10 @@
    "section_no": "A",
    "faculty_id": "338e7304-315f-5efe-81e3-03c28bef7ad7",
    "suggested_faculty_id": null,
-   "day": "Tue",
+   "day": "Wed",
    "start_time": "17:00",
    "end_time": "20:00",
-   "room_id": "a8fabeab-7182-5bc8-b2bc-7c771068707f",
+   "room_id": "fa8e4b13-d489-5e2f-9474-4c7cd5cb2f41",
    "online_link": null,
    "expected_enrolment": 15,
    "actual_enrolment": null,
@@ -2871,10 +2942,10 @@
    "section_no": "A",
    "faculty_id": "338e7304-315f-5efe-81e3-03c28bef7ad7",
    "suggested_faculty_id": null,
-   "day": "Wed",
+   "day": "Thu",
    "start_time": "17:00",
    "end_time": "20:00",
-   "room_id": "fa8e4b13-d489-5e2f-9474-4c7cd5cb2f41",
+   "room_id": "a8fabeab-7182-5bc8-b2bc-7c771068707f",
    "online_link": null,
    "expected_enrolment": 15,
    "actual_enrolment": null,
@@ -3063,9 +3134,9 @@
    "section_no": "B",
    "faculty_id": "8efbc33c-f9e6-5272-8373-40105f0a0e88",
    "suggested_faculty_id": null,
-   "day": "Thu",
-   "start_time": "17:00",
-   "end_time": "20:00",
+   "day": "Mon",
+   "start_time": "18:00",
+   "end_time": "21:00",
    "room_id": "a8fabeab-7182-5bc8-b2bc-7c771068707f",
    "online_link": null,
    "expected_enrolment": 15,
@@ -3087,7 +3158,7 @@
    "section_no": "B",
    "faculty_id": "7e9b556a-61fc-5851-889d-44849e8fc744",
    "suggested_faculty_id": null,
-   "day": "Mon",
+   "day": "Tue",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": null,
@@ -3183,7 +3254,7 @@
    "section_no": "B",
    "faculty_id": null,
    "suggested_faculty_id": "8e3729fb-d601-54f0-9d33-24611b3e5539",
-   "day": "Tue",
+   "day": "Wed",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": null,
@@ -3207,7 +3278,7 @@
    "section_no": "B",
    "faculty_id": null,
    "suggested_faculty_id": null,
-   "day": "Wed",
+   "day": "Thu",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": null,
@@ -3639,9 +3710,9 @@
    "section_no": "A",
    "faculty_id": "cc486d80-b3dc-5d06-9c49-3b4b346eedd6",
    "suggested_faculty_id": null,
-   "day": "Thu",
-   "start_time": "18:00",
-   "end_time": "21:00",
+   "day": "Sat",
+   "start_time": "09:00",
+   "end_time": "12:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
    "online_link": null,
    "expected_enrolment": 15,
@@ -3664,8 +3735,8 @@
    "faculty_id": "1ccb683a-b273-5454-a540-cf3bfba6fa53",
    "suggested_faculty_id": null,
    "day": "Sat",
-   "start_time": "09:00",
-   "end_time": "12:00",
+   "start_time": "13:00",
+   "end_time": "16:00",
    "room_id": null,
    "online_link": "https://meet.example.edu/soe/lead6002-a",
    "expected_enrolment": 15,
@@ -3687,9 +3758,9 @@
    "section_no": "A",
    "faculty_id": "e8f545e8-de2e-5ed7-aec4-231d8f7549f9",
    "suggested_faculty_id": null,
-   "day": "Sat",
-   "start_time": "13:00",
-   "end_time": "16:00",
+   "day": "Mon",
+   "start_time": "17:00",
+   "end_time": "20:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
    "online_link": null,
    "expected_enrolment": 15,
@@ -3711,7 +3782,7 @@
    "section_no": "A",
    "faculty_id": "338e7304-315f-5efe-81e3-03c28bef7ad7",
    "suggested_faculty_id": null,
-   "day": "Mon",
+   "day": "Tue",
    "start_time": "17:00",
    "end_time": "20:00",
    "room_id": null,
@@ -3735,7 +3806,7 @@
    "section_no": "A",
    "faculty_id": "699749fc-2f0d-5ab2-955b-a70e41a43389",
    "suggested_faculty_id": null,
-   "day": "Tue",
+   "day": "Wed",
    "start_time": "17:00",
    "end_time": "20:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -3759,7 +3830,7 @@
    "section_no": "A",
    "faculty_id": "d37ac7d7-4f9e-5a70-b61b-c68ff6e17984",
    "suggested_faculty_id": null,
-   "day": "Wed",
+   "day": "Thu",
    "start_time": "17:00",
    "end_time": "20:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -3783,9 +3854,9 @@
    "section_no": "A",
    "faculty_id": "51662f7c-795d-5838-89aa-96a6a9f66cf4",
    "suggested_faculty_id": null,
-   "day": "Thu",
-   "start_time": "17:00",
-   "end_time": "20:00",
+   "day": "Mon",
+   "start_time": "18:00",
+   "end_time": "21:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
    "online_link": null,
    "expected_enrolment": 15,
@@ -3807,7 +3878,7 @@
    "section_no": "A",
    "faculty_id": "dde1dfa9-561b-5228-bcfc-d8cbede94ea5",
    "suggested_faculty_id": null,
-   "day": "Mon",
+   "day": "Tue",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": null,
@@ -3831,7 +3902,7 @@
    "section_no": "A",
    "faculty_id": "195558a7-91b1-51a2-ba5d-2438dd62e76a",
    "suggested_faculty_id": null,
-   "day": "Tue",
+   "day": "Wed",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -3855,7 +3926,7 @@
    "section_no": "A",
    "faculty_id": "6c54b03b-6939-5109-b0ba-37786bc19943",
    "suggested_faculty_id": null,
-   "day": "Wed",
+   "day": "Thu",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": null,
@@ -3879,9 +3950,9 @@
    "section_no": "A",
    "faculty_id": "2e4d9aec-2f1b-59ee-a471-ffc92aac3325",
    "suggested_faculty_id": null,
-   "day": "Thu",
-   "start_time": "18:00",
-   "end_time": "21:00",
+   "day": "Sat",
+   "start_time": "09:00",
+   "end_time": "12:00",
    "room_id": "a8fabeab-7182-5bc8-b2bc-7c771068707f",
    "online_link": null,
    "expected_enrolment": 15,
@@ -3904,8 +3975,8 @@
    "faculty_id": "2e4d9aec-2f1b-59ee-a471-ffc92aac3325",
    "suggested_faculty_id": null,
    "day": "Sat",
-   "start_time": "09:00",
-   "end_time": "12:00",
+   "start_time": "13:00",
+   "end_time": "16:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
    "online_link": null,
    "expected_enrolment": 15,
@@ -3927,9 +3998,9 @@
    "section_no": "A",
    "faculty_id": "ccdc44d5-e402-5010-8477-0b132b6c8b5f",
    "suggested_faculty_id": null,
-   "day": "Sat",
-   "start_time": "13:00",
-   "end_time": "16:00",
+   "day": "Mon",
+   "start_time": "17:00",
+   "end_time": "20:00",
    "room_id": null,
    "online_link": "https://meet.example.edu/soe/res7002-a",
    "expected_enrolment": 15,
@@ -3951,7 +4022,7 @@
    "section_no": "A",
    "faculty_id": "ccdc44d5-e402-5010-8477-0b132b6c8b5f",
    "suggested_faculty_id": null,
-   "day": "Mon",
+   "day": "Tue",
    "start_time": "17:00",
    "end_time": "20:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -4047,7 +4118,7 @@
    "section_no": "A",
    "faculty_id": "8efbc33c-f9e6-5272-8373-40105f0a0e88",
    "suggested_faculty_id": null,
-   "day": "Tue",
+   "day": "Wed",
    "start_time": "17:00",
    "end_time": "20:00",
    "room_id": "a8fabeab-7182-5bc8-b2bc-7c771068707f",
@@ -4071,7 +4142,7 @@
    "section_no": "A",
    "faculty_id": "7e9b556a-61fc-5851-889d-44849e8fc744",
    "suggested_faculty_id": null,
-   "day": "Wed",
+   "day": "Thu",
    "start_time": "17:00",
    "end_time": "20:00",
    "room_id": null,
@@ -4119,9 +4190,9 @@
    "section_no": "A",
    "faculty_id": "1ccb683a-b273-5454-a540-cf3bfba6fa53",
    "suggested_faculty_id": null,
-   "day": "Thu",
-   "start_time": "17:00",
-   "end_time": "20:00",
+   "day": "Mon",
+   "start_time": "18:00",
+   "end_time": "21:00",
    "room_id": "a8fabeab-7182-5bc8-b2bc-7c771068707f",
    "online_link": null,
    "expected_enrolment": 15,
@@ -4143,7 +4214,7 @@
    "section_no": "A",
    "faculty_id": "51662f7c-795d-5838-89aa-96a6a9f66cf4",
    "suggested_faculty_id": null,
-   "day": "Mon",
+   "day": "Tue",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -4191,7 +4262,7 @@
    "section_no": "A",
    "faculty_id": "195558a7-91b1-51a2-ba5d-2438dd62e76a",
    "suggested_faculty_id": null,
-   "day": "Tue",
+   "day": "Wed",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -4215,7 +4286,7 @@
    "section_no": "A",
    "faculty_id": "cc486d80-b3dc-5d06-9c49-3b4b346eedd6",
    "suggested_faculty_id": null,
-   "day": "Wed",
+   "day": "Thu",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -4239,9 +4310,9 @@
    "section_no": "A",
    "faculty_id": null,
    "suggested_faculty_id": null,
-   "day": "Thu",
-   "start_time": "18:00",
-   "end_time": "21:00",
+   "day": "Sat",
+   "start_time": "09:00",
+   "end_time": "12:00",
    "room_id": null,
    "online_link": null,
    "expected_enrolment": 15,
@@ -4672,8 +4743,8 @@
    "faculty_id": "cc486d80-b3dc-5d06-9c49-3b4b346eedd6",
    "suggested_faculty_id": null,
    "day": "Sat",
-   "start_time": "09:00",
-   "end_time": "12:00",
+   "start_time": "13:00",
+   "end_time": "16:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
    "online_link": null,
    "expected_enrolment": 15,
@@ -4695,9 +4766,9 @@
    "section_no": "A",
    "faculty_id": "1ccb683a-b273-5454-a540-cf3bfba6fa53",
    "suggested_faculty_id": null,
-   "day": "Sat",
-   "start_time": "13:00",
-   "end_time": "16:00",
+   "day": "Mon",
+   "start_time": "17:00",
+   "end_time": "20:00",
    "room_id": null,
    "online_link": "https://meet.example.edu/soe/lead6002-a",
    "expected_enrolment": 15,
@@ -4719,7 +4790,7 @@
    "section_no": "A",
    "faculty_id": "e8f545e8-de2e-5ed7-aec4-231d8f7549f9",
    "suggested_faculty_id": null,
-   "day": "Mon",
+   "day": "Tue",
    "start_time": "17:00",
    "end_time": "20:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -4743,7 +4814,7 @@
    "section_no": "A",
    "faculty_id": "338e7304-315f-5efe-81e3-03c28bef7ad7",
    "suggested_faculty_id": null,
-   "day": "Tue",
+   "day": "Wed",
    "start_time": "17:00",
    "end_time": "20:00",
    "room_id": null,
@@ -4767,7 +4838,7 @@
    "section_no": "A",
    "faculty_id": "699749fc-2f0d-5ab2-955b-a70e41a43389",
    "suggested_faculty_id": null,
-   "day": "Wed",
+   "day": "Thu",
    "start_time": "17:00",
    "end_time": "20:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -4791,9 +4862,9 @@
    "section_no": "A",
    "faculty_id": "d37ac7d7-4f9e-5a70-b61b-c68ff6e17984",
    "suggested_faculty_id": null,
-   "day": "Thu",
-   "start_time": "17:00",
-   "end_time": "20:00",
+   "day": "Mon",
+   "start_time": "18:00",
+   "end_time": "21:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
    "online_link": null,
    "expected_enrolment": 15,
@@ -4815,7 +4886,7 @@
    "section_no": "A",
    "faculty_id": "51662f7c-795d-5838-89aa-96a6a9f66cf4",
    "suggested_faculty_id": null,
-   "day": "Mon",
+   "day": "Tue",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -4839,7 +4910,7 @@
    "section_no": "A",
    "faculty_id": "dde1dfa9-561b-5228-bcfc-d8cbede94ea5",
    "suggested_faculty_id": null,
-   "day": "Tue",
+   "day": "Wed",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": null,
@@ -4863,7 +4934,7 @@
    "section_no": "A",
    "faculty_id": "195558a7-91b1-51a2-ba5d-2438dd62e76a",
    "suggested_faculty_id": null,
-   "day": "Wed",
+   "day": "Thu",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -4887,9 +4958,9 @@
    "section_no": "A",
    "faculty_id": "6c54b03b-6939-5109-b0ba-37786bc19943",
    "suggested_faculty_id": null,
-   "day": "Thu",
-   "start_time": "18:00",
-   "end_time": "21:00",
+   "day": "Sat",
+   "start_time": "09:00",
+   "end_time": "12:00",
    "room_id": null,
    "online_link": "https://meet.example.edu/soe/res6002-a",
    "expected_enrolment": 15,
@@ -4912,8 +4983,8 @@
    "faculty_id": "2e4d9aec-2f1b-59ee-a471-ffc92aac3325",
    "suggested_faculty_id": null,
    "day": "Sat",
-   "start_time": "09:00",
-   "end_time": "12:00",
+   "start_time": "13:00",
+   "end_time": "16:00",
    "room_id": "a8fabeab-7182-5bc8-b2bc-7c771068707f",
    "online_link": null,
    "expected_enrolment": 15,
@@ -4935,9 +5006,9 @@
    "section_no": "A",
    "faculty_id": "2e4d9aec-2f1b-59ee-a471-ffc92aac3325",
    "suggested_faculty_id": null,
-   "day": "Sat",
-   "start_time": "13:00",
-   "end_time": "16:00",
+   "day": "Mon",
+   "start_time": "17:00",
+   "end_time": "20:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
    "online_link": null,
    "expected_enrolment": 15,
@@ -4959,7 +5030,7 @@
    "section_no": "A",
    "faculty_id": "ccdc44d5-e402-5010-8477-0b132b6c8b5f",
    "suggested_faculty_id": null,
-   "day": "Mon",
+   "day": "Tue",
    "start_time": "17:00",
    "end_time": "20:00",
    "room_id": null,
@@ -5391,7 +5462,7 @@
    "section_no": "A",
    "faculty_id": "cc486d80-b3dc-5d06-9c49-3b4b346eedd6",
    "suggested_faculty_id": null,
-   "day": "Tue",
+   "day": "Wed",
    "start_time": "17:00",
    "end_time": "20:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -5415,7 +5486,7 @@
    "section_no": "A",
    "faculty_id": "1ccb683a-b273-5454-a540-cf3bfba6fa53",
    "suggested_faculty_id": null,
-   "day": "Wed",
+   "day": "Thu",
    "start_time": "17:00",
    "end_time": "20:00",
    "room_id": null,
@@ -5439,9 +5510,9 @@
    "section_no": "A",
    "faculty_id": "e8f545e8-de2e-5ed7-aec4-231d8f7549f9",
    "suggested_faculty_id": null,
-   "day": "Thu",
-   "start_time": "17:00",
-   "end_time": "20:00",
+   "day": "Mon",
+   "start_time": "18:00",
+   "end_time": "21:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
    "online_link": null,
    "expected_enrolment": 15,
@@ -5463,7 +5534,7 @@
    "section_no": "A",
    "faculty_id": "338e7304-315f-5efe-81e3-03c28bef7ad7",
    "suggested_faculty_id": null,
-   "day": "Mon",
+   "day": "Tue",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": null,
@@ -5487,7 +5558,7 @@
    "section_no": "A",
    "faculty_id": "699749fc-2f0d-5ab2-955b-a70e41a43389",
    "suggested_faculty_id": null,
-   "day": "Tue",
+   "day": "Wed",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -5511,7 +5582,7 @@
    "section_no": "A",
    "faculty_id": "d37ac7d7-4f9e-5a70-b61b-c68ff6e17984",
    "suggested_faculty_id": null,
-   "day": "Wed",
+   "day": "Thu",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -5535,9 +5606,9 @@
    "section_no": "A",
    "faculty_id": "51662f7c-795d-5838-89aa-96a6a9f66cf4",
    "suggested_faculty_id": null,
-   "day": "Thu",
-   "start_time": "18:00",
-   "end_time": "21:00",
+   "day": "Sat",
+   "start_time": "09:00",
+   "end_time": "12:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
    "online_link": null,
    "expected_enrolment": 15,
@@ -5560,8 +5631,8 @@
    "faculty_id": "dde1dfa9-561b-5228-bcfc-d8cbede94ea5",
    "suggested_faculty_id": null,
    "day": "Sat",
-   "start_time": "09:00",
-   "end_time": "12:00",
+   "start_time": "13:00",
+   "end_time": "16:00",
    "room_id": null,
    "online_link": "https://meet.example.edu/soe/lit6006-a",
    "expected_enrolment": 15,
@@ -5583,9 +5654,9 @@
    "section_no": "A",
    "faculty_id": "195558a7-91b1-51a2-ba5d-2438dd62e76a",
    "suggested_faculty_id": null,
-   "day": "Sat",
-   "start_time": "13:00",
-   "end_time": "16:00",
+   "day": "Mon",
+   "start_time": "17:00",
+   "end_time": "20:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
    "online_link": null,
    "expected_enrolment": 15,
@@ -5607,7 +5678,7 @@
    "section_no": "A",
    "faculty_id": "6c54b03b-6939-5109-b0ba-37786bc19943",
    "suggested_faculty_id": null,
-   "day": "Mon",
+   "day": "Tue",
    "start_time": "17:00",
    "end_time": "20:00",
    "room_id": null,
@@ -5631,7 +5702,7 @@
    "section_no": "A",
    "faculty_id": "2e4d9aec-2f1b-59ee-a471-ffc92aac3325",
    "suggested_faculty_id": null,
-   "day": "Tue",
+   "day": "Wed",
    "start_time": "17:00",
    "end_time": "20:00",
    "room_id": "a8fabeab-7182-5bc8-b2bc-7c771068707f",
@@ -5655,7 +5726,7 @@
    "section_no": "A",
    "faculty_id": "2e4d9aec-2f1b-59ee-a471-ffc92aac3325",
    "suggested_faculty_id": null,
-   "day": "Wed",
+   "day": "Thu",
    "start_time": "17:00",
    "end_time": "20:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -5679,9 +5750,9 @@
    "section_no": "A",
    "faculty_id": "ccdc44d5-e402-5010-8477-0b132b6c8b5f",
    "suggested_faculty_id": null,
-   "day": "Thu",
-   "start_time": "17:00",
-   "end_time": "20:00",
+   "day": "Mon",
+   "start_time": "18:00",
+   "end_time": "21:00",
    "room_id": null,
    "online_link": "https://meet.example.edu/soe/res7002-a",
    "expected_enrolment": 15,
@@ -5775,7 +5846,7 @@
    "section_no": "A",
    "faculty_id": "cc486d80-b3dc-5d06-9c49-3b4b346eedd6",
    "suggested_faculty_id": null,
-   "day": "Mon",
+   "day": "Tue",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -5799,7 +5870,7 @@
    "section_no": "A",
    "faculty_id": "51662f7c-795d-5838-89aa-96a6a9f66cf4",
    "suggested_faculty_id": null,
-   "day": "Tue",
+   "day": "Wed",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -5823,7 +5894,7 @@
    "section_no": "A",
    "faculty_id": "195558a7-91b1-51a2-ba5d-2438dd62e76a",
    "suggested_faculty_id": null,
-   "day": "Wed",
+   "day": "Thu",
    "start_time": "18:00",
    "end_time": "21:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
@@ -5871,9 +5942,9 @@
    "section_no": "A",
    "faculty_id": "2e4d9aec-2f1b-59ee-a471-ffc92aac3325",
    "suggested_faculty_id": null,
-   "day": "Thu",
-   "start_time": "18:00",
-   "end_time": "21:00",
+   "day": "Sat",
+   "start_time": "09:00",
+   "end_time": "12:00",
    "room_id": "6d112e1c-98ef-5278-b34c-96ab05e8204b",
    "online_link": null,
    "expected_enrolment": 15,
@@ -5896,8 +5967,8 @@
    "faculty_id": "1ccb683a-b273-5454-a540-cf3bfba6fa53",
    "suggested_faculty_id": null,
    "day": "Sat",
-   "start_time": "09:00",
-   "end_time": "12:00",
+   "start_time": "13:00",
+   "end_time": "16:00",
    "room_id": null,
    "online_link": "https://meet.example.edu/soe/lead6005-a",
    "expected_enrolment": 15,
@@ -5943,9 +6014,9 @@
    "section_no": "A",
    "faculty_id": null,
    "suggested_faculty_id": "d37ac7d7-4f9e-5a70-b61b-c68ff6e17984",
-   "day": "Sat",
-   "start_time": "13:00",
-   "end_time": "16:00",
+   "day": "Mon",
+   "start_time": "17:00",
+   "end_time": "20:00",
    "room_id": null,
    "online_link": null,
    "expected_enrolment": 15,
@@ -7096,6 +7167,24 @@
    "body": "Please move Section A to a larger room: we expect about 58 students.",
    "at": "2026-12-14T10:30:00",
    "status": "open"
+  }
+ ],
+ "coordination_notes": [
+  {
+   "id": "c9fe1afa-a266-55f6-b366-0bf1fb59b51f",
+   "faculty_id": "1ccb683a-b273-5454-a540-cf3bfba6fa53",
+   "term_id": "2026-27-S2",
+   "author_user_id": "a626b9fc-4c11-502d-8b6d-ad166baf5e95",
+   "body": "Dr. Campbell is on 4 courses this semester across SEC, LEAD and RES. Could one of the PG sections go to Dr. Patterson so we stay within the limit?",
+   "at": "2026-12-11T14:20:00"
+  },
+  {
+   "id": "f62e0241-752a-5f78-9130-3e51f2a9b57e",
+   "faculty_id": "1ccb683a-b273-5454-a540-cf3bfba6fa53",
+   "term_id": "2026-27-S2",
+   "author_user_id": "b164ce24-5b0f-5e4f-abf6-272d9412504e",
+   "body": "LEAD needs him for the leadership seminar. The PG Scheduler has asked the Director for an override; I will confirm once decided.",
+   "at": "2026-12-12T09:05:00"
   }
  ],
  "queries": [

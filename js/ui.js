@@ -15,6 +15,7 @@ export function toast(msg, tone = 'ok') {
   el.setAttribute('role', tone === 'error' ? 'alert' : 'status');
   el.textContent = msg;
   box.appendChild(el);
+  while (box.children.length > 3) box.firstElementChild.remove(); // never let messages pile up
   setTimeout(() => el.remove(), tone === 'error' ? 9000 : 4500);
 }
 

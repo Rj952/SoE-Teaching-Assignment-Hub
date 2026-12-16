@@ -4,7 +4,7 @@ import { index, today } from './rules.js';
 
 const TABLES = ['settings', 'academic_years', 'terms', 'programmes', 'rooms', 'courses', 'duty_types', 'duty_weightings',
   'faculty', 'user_roles', 'programme_coordinators', 'sections', 'overrides', 'leave', 'leave_private', 'duties',
-  'supervision', 'contracts', 'comments', 'queries', 'notifications', 'audit'];
+  'supervision', 'contracts', 'comments', 'queries', 'notifications', 'audit', 'coordination_notes'];
 
 export class SupabaseBackend {
   mode = 'supabase';
@@ -44,10 +44,12 @@ export class SupabaseBackend {
     const uid = (await this.sb.auth.getUser()).data.user.id;
     S.users = await this.q(this.sb.from('app_users').select('*'));
     S.me = S.users.find(u => u.auth_user_id === uid);
-    if (!S.me) throw new Error('Your email is not registered in the Hub yet. Ask the Contracts/Admin officer to add you.');
+    if (!S.me) throw new Error('Your email is not registered in the Hub yet. Ask the System Administrator to add you.')
+    if (S.me.active === false) throw new Error('Your Hub account has been deactivated. Contact the System Administrator.');
     S.roles = S.user_roles.filter(r => r.user_id === S.me.id).map(r => r.role);
     for (const k of ['start_time', 'end_time']) for (const s of S.sections) if (s[k]) s[k] = s[k].slice(0, 5);
     if (S.roles.includes('coordinator')) {
+      S.coordLinks = S.programme_coordinators;
       S.facultyNames = await this.rpc('my_programme_faculty_names');
       S.unavailable = {};
       const active = S.terms.filter(t => t.end_date >= today());
@@ -77,7 +79,8 @@ export class SupabaseBackend {
   }
   requestOverride(id, reason, type) { return this.rpc('request_override', { p_section: id, p_reason: reason, p_role_type: type }); }
   decideOverride(id, d, c) { return this.rpc('decide_override', { p_override: id, p_decision: d, p_comment: c }); }
-  async updateOverrideReason(id, reason) { await this.q(this.sb.from('overrides').update({ reason, status: 'pending' }).eq('id', id)); }
+  updateOverrideReason(id, reason) { return this.rpc('override_add_info', { p_override: id, p_reason: reason }); }
+  addCoordinationNote(fid, term, body) { return this.rpc('add_coordination_note', { p_faculty: fid, p_term: term, p_body: body }); }
   facultyRespond(id, action, msg) { return this.rpc('faculty_respond', { p_section: id, p_action: action, p_message: msg || null }); }
   async addQuery(table, id, body) { const me = await this.meRow(); await this.q(this.sb.from('queries').insert({ faculty_id: me.faculty_id, target_table: table, target_id: id, body })); }
   async answerQuery(id, response) { await this.q(this.sb.from('queries').update({ response, status: 'answered' }).eq('id', id)); }
@@ -107,6 +110,9 @@ export class SupabaseBackend {
     }
     return report;
   }
+  // People (System Administrator): one RPC so roles, programmes and the teaching profile change together.
+  savePerson(p) { return this.rpc('admin_save_person', { p_person: p }); }
+  async openAssignments(fid) { return fid ? this.rpc('admin_open_assignments', { p_faculty: fid }) : 0; }
   async meRow() {
     if (this._me) return this._me;
     const uid = (await this.sb.auth.getUser()).data.user.id;

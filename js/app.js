@@ -14,12 +14,15 @@ import * as Rooms from './views/rooms.js';
 import * as Records from './views/records.js';
 import * as Archive from './views/archive.js';
 import * as Audit from './views/audit.js';
+import * as People from './views/people.js';
 
 const ROLE_LABEL = {
+  system_admin: 'System Administrator',
   ug_scheduler: 'UG Scheduler', pg_scheduler: 'PG Scheduler', director: 'Director / Head',
   contracts_officer: 'Contracts / Admin officer', coordinator: 'Programme Coordinator', faculty: 'Faculty',
 };
 const NAV = {
+  system_admin: ['people', 'audit'],
   ug_scheduler: ['board', 'load', 'rooms', 'contracts', 'archive', 'audit'],
   pg_scheduler: ['board', 'load', 'rooms', 'contracts', 'archive', 'audit'],
   director: ['director', 'board', 'load', 'rooms', 'contracts', 'records', 'archive', 'audit'],
@@ -30,7 +33,7 @@ const NAV = {
 const VIEWS = {
   board: ['Scheduler Board', Board], load: ['Faculty Load', Load], director: ['Director Overview', Director],
   coordinator: ['My Programmes', Coord], mine: ['My Teaching', Mine], contracts: ['Adjunct Contracts', Contracts],
-  rooms: ['Room Grid', Rooms], records: ['Leave & Duties', Records], archive: ['Archive', Archive], audit: ['Audit Log', Audit],
+  rooms: ['Room Grid', Rooms], records: ['Leave & Duties', Records], archive: ['Archive', Archive], audit: ['Audit Log', Audit], people: ['People & Access', People],
 };
 
 export const App = {
@@ -72,6 +75,7 @@ export async function afterSignIn() {
   App.term = App.defaultTerm();
   if (!location.hash.startsWith('#/') || !NAV[App.role].includes(location.hash.slice(2).split('?')[0])) location.hash = '#/' + NAV[App.role][0];
   App.render();
+  toast(`Signed in as ${App.S.me.full_name} · ${ROLE_LABEL[App.role]}.`);
 }
 
 // ---------------------------------------------------------------- sign-in
@@ -91,7 +95,7 @@ function showSignIn() {
         <span class="persona-name">${esc(p.full_name)}</span>
         <span class="persona-role">${p.roles.map(r => ROLE_LABEL[r]).join(' + ')}</span></button>`).join('')}</div></section>`;
   };
-  const fac = people.filter(p => p.roles.includes('faculty') && !p.roles.includes('coordinator'));
+  const fac = people.filter(p => p.roles.includes('faculty') && !p.roles.includes('coordinator') && p.active !== false);
   root.innerHTML = `<main id="main" class="signin">
     <div class="signin-hero">
       <p class="eyebrow">School of Education</p>
@@ -100,8 +104,8 @@ function showSignIn() {
       <div class="demo-banner" role="note"><strong>Demo mode.</strong> All people, courses and numbers are fictional. Data stays in this browser. Pick a person to see the app as they would.</div>
     </div>
     <div class="signin-people">
-      ${group('Scheduling & leadership', p => p.roles.some(r => ['ug_scheduler', 'pg_scheduler', 'director', 'contracts_officer'].includes(r)))}
-      ${group('Programme Coordinators', p => p.roles.includes('coordinator'), 'Coordinators are also faculty: switch role after signing in.')}
+      ${group('Scheduling & leadership', p => p.roles.some(r => ['system_admin', 'ug_scheduler', 'pg_scheduler', 'director', 'contracts_officer'].includes(r)) && p.active !== false, 'The System Administrator adds people and gives them roles.')}
+      ${group('Programme Coordinators', p => p.roles.includes('coordinator') && p.active !== false, 'Coordinators are also faculty: switch role after signing in.')}
       <section class="persona-group"><h2>Faculty</h2>
         <label class="inline-field"><span>Sign in as</span><select id="fac-pick">${fac.map(p => opt(p.id, p.full_name, '')).join('')}</select></label>
         <button class="btn btn-primary" id="fac-go">Open My Teaching</button>
@@ -110,11 +114,17 @@ function showSignIn() {
       <p><button class="btn btn-ghost btn-sm" id="reset-demo">Reset demo data</button></p>
     </div>
   </main>${footer()}`;
-  on(root, 'click', '.persona', async (e, b) => { await App.be.signIn(b.dataset.uid); document.body.classList.remove('signin-mode'); afterSignIn(); });
-  $('#fac-go').onclick = async () => { await App.be.signIn($('#fac-pick').value); document.body.classList.remove('signin-mode'); afterSignIn(); };
+  const go = async id => {
+    try { await App.be.signIn(id); } catch (e) { toast(e.message, 'error'); return; }
+    document.body.classList.remove('signin-mode'); afterSignIn();
+  };
+  on(root, 'click', '.persona', (e, b) => go(b.dataset.uid));
+  $('#fac-go').onclick = () => go($('#fac-pick').value);
   $('#reset-demo').onclick = async () => { App.be.reset(); await App.be.init(); toast('Demo data reset to the original seed.'); showSignIn(); };
 }
 
+const initials = n => n.replace(/^(Dr|Prof|Mr|Mrs|Ms|Miss)\.?\s+/i, '').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const myProgCodes = S => S.programme_coordinators.filter(p => p.user_id === S.me.id).map(p => S.ix.prog.get(p.programme_id)?.code).filter(Boolean).join(', ');
 const footer = () => `<footer class="site-foot"><span>SoE Teaching Assignment Hub</span><span class="credit">Created by Dr. Rohan Jowallah</span></footer>`;
 
 // ---------------------------------------------------------------- shell
@@ -139,6 +149,11 @@ App.render = function () {
       <button class="btn btn-sm btn-ghost" id="sign-out">Sign out</button>
     </div>
   </header>
+  <div class="whoami" role="status" aria-live="polite">
+    <span class="whoami-avatar" aria-hidden="true">${esc(initials(this.S.me.full_name))}</span>
+    <span>Signed in as <b>${esc(this.S.me.full_name)}</b> · working as <b class="whoami-role">${esc(ROLE_LABEL[this.role])}</b>${this.role === 'coordinator' ? ` for ${esc(myProgCodes(this.S))}` : ''}</span>
+    ${this.S.roles.length > 1 ? `<span class="small whoami-hint">You also have: ${esc(this.S.roles.filter(r => r !== this.role).map(r => ROLE_LABEL[r]).join(', '))}. Use the role menu to switch.</span>` : ''}
+  </div>
   ${this.be.mode === 'demo' ? '<div class="demo-strip" role="note">Demo data · fictional people and courses · stored only in this browser</div>' : ''}
   <main id="main" tabindex="-1"><h1 class="view-title">${VIEWS[view][0]}</h1><div id="view"></div></main>
   ${footer()}`;
@@ -149,6 +164,7 @@ App.render = function () {
     this.role = rp.value; sessionStorage.setItem('soe-hub-role', this.role);
     this.level = this.role === 'ug_scheduler' ? 'UG' : this.role === 'pg_scheduler' ? 'PG' : 'ALL';
     location.hash = '#/' + NAV[this.role][0]; this.render();
+    toast(`You are now working as ${ROLE_LABEL[this.role]} (${this.S.me.full_name}).`);
   };
   const el = $('#view');
   on(el, 'change', '[data-term-select]', (e, s) => { this.term = s.value; this.state.page = {}; this.render(); });

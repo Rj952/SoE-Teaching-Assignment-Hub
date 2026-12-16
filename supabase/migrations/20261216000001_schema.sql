@@ -60,12 +60,13 @@ create table public.app_users (
   auth_user_id uuid unique references auth.users(id) on delete set null,
   email text unique not null,
   full_name text not null,
-  faculty_id uuid references public.faculty(id)
+  faculty_id uuid references public.faculty(id),
+  active boolean not null default true   -- deactivated people cannot sign in; history is kept
 );
 
 create table public.user_roles (
   user_id uuid not null references public.app_users(id) on delete cascade,
-  role text not null check (role in ('coordinator','ug_scheduler','pg_scheduler','faculty','contracts_officer','director')),
+  role text not null check (role in ('system_admin','coordinator','ug_scheduler','pg_scheduler','faculty','contracts_officer','director')),
   primary key (user_id, role)
 );
 
@@ -250,6 +251,17 @@ create table public.queries (
   at timestamptz not null default now(),
   response text
 );
+
+-- Notes between coordinators (UG and PG) and schedulers about one lecturer's load in one term.
+create table public.coordination_notes (
+  id uuid primary key default gen_random_uuid(),
+  faculty_id uuid not null references public.faculty(id),
+  term_id text not null references public.terms(id),
+  author_user_id uuid not null references public.app_users(id),
+  body text not null,
+  at timestamptz not null default now()
+);
+create index coordination_notes_fac on public.coordination_notes(faculty_id, term_id);
 
 create table public.notifications (
   id uuid primary key default gen_random_uuid(),

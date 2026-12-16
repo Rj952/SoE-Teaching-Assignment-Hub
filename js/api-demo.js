@@ -3,7 +3,10 @@
 import { scopeFor, rolesOf } from './policy.js';
 import { index, checkSection, SENDABLE, today, workingDaysSince, loadOf, dutiesFor, fullLeaveIn, overlaps, levelOf } from './rules.js';
 
-const KEY = 'soe-hub-demo-v3';
+const KEY = 'soe-hub-demo-v4';
+export const ROLES = ['system_admin', 'director', 'ug_scheduler', 'pg_scheduler', 'contracts_officer', 'coordinator', 'faculty'];
+// Roles that carry wide access: the Director is told whenever someone gains or loses one.
+const SENSITIVE = ['system_admin', 'director', 'ug_scheduler', 'pg_scheduler', 'contracts_officer'];
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Math.random().toString(36).slice(2) + Date.now());
 const now = () => new Date().toISOString().slice(0, 19);
 
@@ -23,8 +26,11 @@ export class DemoBackend {
   people() {
     return this.db.users.map(u => ({ ...u, roles: rolesOf(this.db, u.id) }));
   }
-  async signIn(userId) { this.uid = userId; sessionStorage.setItem('soe-hub-uid', userId); this.reminders(); }
-  async resume() { const id = sessionStorage.getItem('soe-hub-uid'); if (id && this.db.users.some(u => u.id === id)) { this.uid = id; return true; } return false; }
+  async signIn(userId) {
+    const u = this.db.users.find(x => x.id === userId);
+    if (!u || u.active === false) { const e = new Error('This account has been deactivated. Contact the System Administrator.'); e.code = 'INACTIVE'; throw e; }
+    this.uid = userId; sessionStorage.setItem('soe-hub-uid', userId); this.reminders(); }
+  async resume() { const id = sessionStorage.getItem('soe-hub-uid'); if (id && this.db.users.some(u => u.id === id && u.active !== false)) { this.uid = id; return true; } return false; }
   async signOut() { this.uid = null; sessionStorage.removeItem('soe-hub-uid'); }
   async load() {
     const S = index(scopeFor(this.db, this.uid));
@@ -131,7 +137,11 @@ export class DemoBackend {
 
   async requestOverride(sectionId, reason, roleType) {
     const s = this.db.sections.find(x => x.id === sectionId);
-    this.must(this.canEditLevel(this.levelOfSec(s)), 'Only the ' + this.levelOfSec(s) + ' scheduler can request this override.');
+    const byCoord = !this.canEditLevel(this.levelOfSec(s));
+    this.must(!byCoord || this.coordinates(s.course_id), 'Only the ' + this.levelOfSec(s) + ' scheduler or this programme\'s coordinator can request this override.');
+    this.must(s.faculty_id, 'Assign a lecturer before asking for an override.');
+    this.must(!s.override_id || ['declined'].includes(this.db.overrides.find(o => o.id === s.override_id)?.status), 'An override request already exists for this section.');
+    if (byCoord) this.must(s.status === 'pending_override', 'Coordinators can request an override only for a section the Scheduler has placed in "Pending Director Override".');
     this.must(reason && reason.trim(), 'A reason is required.');
     const F = this.full(); const L = loadOf(F, s.faculty_id, s.term_id);
     const o = {
@@ -145,7 +155,8 @@ export class DemoBackend {
     this.audit('insert', 'overrides', o.id, null, o);
     this.audit('update', 'sections', s.id, before, { ...s });
     this.notifyRole('director', 'override_request', `New override request: ${this.label(s)} for ${F.ix.fac.get(s.faculty_id).full_name} (${L.count} courses, limit ${L.limit}).`, 'overrides', o.id);
-    for (const u of this.coordinatorsOf(s.course_id)) this.notify(u, 'status_change', `${this.label(s)} is awaiting a Director override.`, 'sections', s.id);
+    for (const u of this.coordinatorsOf(s.course_id)) if (u !== this.uid) this.notify(u, 'status_change', `${this.label(s)} is awaiting a Director override.`, 'sections', s.id);
+    if (byCoord) this.notifyRole(this.schedulerRole(s), 'override_request', `The programme coordinator asked the Director to approve the over-limit assignment for ${this.label(s)}.`, 'overrides', o.id);
     this.persist();
     return o;
   }
@@ -174,7 +185,7 @@ export class DemoBackend {
   async updateOverrideReason(id, reason) {
     const o = this.db.overrides.find(x => x.id === id);
     const s = this.db.sections.find(x => x.id === o.section_ids[0]);
-    this.must(this.canEditLevel(this.levelOfSec(s)));
+    this.must(this.canEditLevel(this.levelOfSec(s)) || this.coordinates(s.course_id), 'Only the scheduler or this programme\'s coordinator can add information.');
     const before = { ...o };
     o.reason = reason; o.status = 'pending'; o.requested_at = now();
     this.audit('update', 'overrides', o.id, before, { ...o });
@@ -328,6 +339,105 @@ export class DemoBackend {
     else this.notifyRole(this.schedulerRole(s), kind === 'change_request' ? 'change_request' : 'comment', `${kind === 'change_request' ? 'Change requested' : 'Comment'} on ${this.label(s)}: "${body}"`, 'sections', s.id);
     this.persist();
   }
+  // ---------------------------------------------------------------- coordination notes (UG <-> PG coordinators)
+  // A note about one lecturer's load in one term. Goes to every coordinator whose programmes that lecturer
+  // teaches in that term (both levels) and to the schedulers of those levels.
+  async addCoordinationNote(facultyId, termId, body) {
+    this.must(this.has('coordinator') || this.has('ug_scheduler') || this.has('pg_scheduler') || this.has('director'), 'Only coordinators, schedulers and the Director can write coordination notes.');
+    this.must(body && body.trim(), 'Write a message.');
+    const secs = this.db.sections.filter(s => s.term_id === termId && (s.faculty_id === facultyId || s.suggested_faculty_id === facultyId) && s.status !== 'withdrawn');
+    if (this.has('coordinator') && !this.has('ug_scheduler') && !this.has('pg_scheduler') && !this.has('director'))
+      this.must(secs.some(s => this.coordinates(s.course_id)), 'You can write notes only about lecturers who teach in your programmes.');
+    const n = { id: uuid(), faculty_id: facultyId, term_id: termId, author_user_id: this.uid, body: body.trim(), at: now() };
+    (this.db.coordination_notes ||= []).push(n);
+    this.audit('insert', 'coordination_notes', n.id, null, n);
+    const fac = this.db.faculty.find(f => f.id === facultyId)?.full_name || 'a lecturer';
+    const t = this.db.terms.find(x => x.id === termId); const y = this.db.academic_years.find(x => x.id === t.academic_year_id);
+    const me = this.db.users.find(u => u.id === this.uid).full_name;
+    const to = new Set(secs.flatMap(s => this.coordinatorsOf(s.course_id)));
+    for (const lv of new Set(secs.map(s => this.levelOfSec(s)))) for (const r of this.db.user_roles.filter(r => r.role === (lv === 'UG' ? 'ug_scheduler' : 'pg_scheduler'))) to.add(r.user_id);
+    to.delete(this.uid);
+    for (const u of to) this.notify(u, 'coordination_note', `${me} about ${fac} (${t.name} ${y.label}): ${n.body.slice(0, 140)}`, 'coordination_notes', n.id);
+    this.persist();
+    return n;
+  }
+
+  // ---------------------------------------------------------------- people (System Administrator only)
+  // Mirrors RPC admin_save_person. p: {id?, full_name, email, active, roles[], programmes[], faculty: {...}|null}
+  async savePerson(p) {
+    this.must(this.has('system_admin'), 'Only the System Administrator can add or change people.');
+    const name = (p.full_name || '').trim(), email = (p.email || '').trim().toLowerCase();
+    this.must(name && email, 'Name and email are required.');
+    this.must(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email), 'Enter a valid email address.');
+    const roles = [...new Set(p.roles || [])];
+    this.must(roles.every(r => ROLES.includes(r)), 'Unknown role.');
+    const old = p.id ? this.db.users.find(u => u.id === p.id) : null;
+    this.must(!p.id || old, 'Person not found.');
+    this.must(!this.db.users.some(u => u.email.toLowerCase() === email && u.id !== p.id), 'Someone already uses that email address.');
+    const active = p.active !== false;
+    this.must(!(old && old.id === this.uid && !active), 'You cannot deactivate your own account.');
+    const teaches = roles.includes('faculty') || roles.includes('coordinator');
+    this.must(!teaches || p.faculty, 'Faculty and coordinators need a teaching profile (staff ID and type).');
+    const progs = roles.includes('coordinator') ? [...new Set(p.programmes || [])] : [];
+    this.must(!roles.includes('coordinator') || progs.length, 'Choose at least one programme for a coordinator.');
+    // Keep at least one active System Administrator, so nobody is ever locked out of people management.
+    const adminsAfter = this.db.users.filter(u => u.id !== p.id && u.active !== false && rolesOf(this.db, u.id).includes('system_admin')).length
+      + (active && roles.includes('system_admin') ? 1 : 0);
+    this.must(adminsAfter > 0, 'The Hub must keep at least one active System Administrator.');
+
+    // Teaching profile
+    let facId = old?.faculty_id || null;
+    if (p.faculty) {
+      const f = p.faculty;
+      const staff = (f.staff_id || '').trim();
+      this.must(staff, 'A staff ID is required for a teaching profile.');
+      this.must(!this.db.faculty.some(x => x.staff_id.toLowerCase() === staff.toLowerCase() && x.id !== facId), 'That staff ID is already in use.');
+      const row = { staff_id: staff, full_name: name, type: f.type || 'full_time', department: f.department || null,
+        expertise: (f.expertise || []).filter(Boolean), email, active, max_credits: f.type === 'full_time' ? 12 : 6,
+        availability: f.availability || null };
+      if (facId) {
+        const cur = this.db.faculty.find(x => x.id === facId); const before = { ...cur };
+        Object.assign(cur, row); this.audit('update', 'faculty', facId, before, { ...cur });
+      } else {
+        facId = uuid(); this.db.faculty.push({ id: facId, ...row }); this.audit('insert', 'faculty', facId, null, { id: facId, ...row });
+      }
+    } else if (facId) {
+      const cur = this.db.faculty.find(x => x.id === facId);
+      if (cur && cur.active !== active) { const before = { ...cur }; cur.active = active; this.audit('update', 'faculty', facId, before, { ...cur }); }
+    }
+
+    // Person
+    let id = p.id;
+    const wasActive = old ? old.active !== false : false;
+    const urow = { full_name: name, email, active, faculty_id: facId };
+    if (old) { const before = { ...old }; Object.assign(old, urow); this.audit('update', 'app_users', id, before, { ...old }); }
+    else { id = uuid(); this.db.users.push({ id, auth_user_id: null, ...urow }); this.audit('insert', 'app_users', id, null, { id, ...urow }); }
+
+    // Roles + programme links (one audit row, like the RPC)
+    const oldRoles = rolesOf(this.db, id), oldProgs = this.db.programme_coordinators.filter(x => x.user_id === id).map(x => x.programme_id);
+    this.db.user_roles = this.db.user_roles.filter(r => r.user_id !== id).concat(roles.map(role => ({ user_id: id, role })));
+    this.db.programme_coordinators = this.db.programme_coordinators.filter(x => x.user_id !== id).concat(progs.map(pid => ({ programme_id: pid, user_id: id })));
+    const same = (a, b) => a.slice().sort().join() === b.slice().sort().join();
+    if (!old || !same(oldRoles, roles) || !same(oldProgs, progs))
+      this.audit('set_roles', 'user_roles', id, old ? { roles: oldRoles, programmes: oldProgs } : null, { roles, programmes: progs });
+
+    const gained = roles.filter(r => !oldRoles.includes(r)), lost = oldRoles.filter(r => !roles.includes(r));
+    if (!old) this.notify(id, 'welcome', 'You have been added to the Teaching Assignment Hub. Sign in with ' + email + '.', 'app_users', id);
+    else if (gained.length || lost.length) this.notify(id, 'roles_changed', 'Your Hub access was changed by the System Administrator.', 'app_users', id);
+    const sens = [...gained, ...lost].filter(r => SENSITIVE.includes(r));
+    if (sens.length || (wasActive && !active))
+      this.notifyRole('director', 'access_changed', `${name}: ${wasActive && !active ? 'deactivated' : 'access changed (' + sens.map(r => (gained.includes(r) ? '+' : '−') + r.replace(/_/g, ' ')).join(', ') + ')'} by the System Administrator.`, 'app_users', id);
+    this.persist();
+    return id;
+  }
+  // Current and future sections still assigned to a person: shown before deactivating them.
+  openAssignments(facultyId) {
+    if (!facultyId) return 0;
+    const td = today();
+    return this.db.sections.filter(s => s.faculty_id === facultyId && s.status !== 'withdrawn' &&
+      (this.db.terms.find(t => t.id === s.term_id)?.end_date || '') >= td).length;
+  }
+
   async markRead(ids) {
     for (const n of this.db.notifications) if (n.recipient_user_id === this.uid && (!ids || ids.includes(n.id))) n.read = true;
     this.persist();

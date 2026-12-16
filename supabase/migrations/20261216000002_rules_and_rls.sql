@@ -4,7 +4,7 @@
 -- ============================================================ who is signed in
 create or replace function public.app_uid() returns uuid
 language sql stable security definer set search_path = public as $$
-  select id from public.app_users where auth_user_id = auth.uid()
+  select id from public.app_users where auth_user_id = auth.uid() and active
 $$;
 
 create or replace function public.has_role(r text) returns boolean
@@ -33,6 +33,17 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.courses c
                  join public.programme_coordinators pc on pc.programme_id = c.programme_id
                  where c.id = p_course and pc.user_id = public.app_uid())
+$$;
+
+-- "My lecturer": teaches, or is suggested for, a live section in one of my programmes (any term).
+-- Coordinators see these lecturers' full load (courses in both levels, duties, supervision, leave dates).
+create or replace function public.my_lecturer(p_faculty uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.sections s
+                 join public.courses c on c.id = s.course_id
+                 join public.programme_coordinators pc on pc.programme_id = c.programme_id
+                 where pc.user_id = public.app_uid() and s.status <> 'withdrawn'
+                   and (s.faculty_id = p_faculty or s.suggested_faculty_id = p_faculty))
 $$;
 
 -- Can the signed-in scheduler edit this level?
@@ -230,7 +241,7 @@ begin
   return coalesce(new, old);
 end $$;
 do $$ declare t text; begin
-  foreach t in array array['sections','overrides','leave','duties','supervision','contracts','settings','duty_weightings','faculty','courses','rooms','queries'] loop
+  foreach t in array array['sections','overrides','leave','duties','supervision','contracts','settings','duty_weightings','faculty','courses','rooms','queries','app_users','coordination_notes'] loop
     execute format('create trigger %I_audit after insert or update or delete on public.%I for each row execute function public.audit_row()', t, t);
   end loop;
 end $$;
@@ -240,10 +251,17 @@ end $$;
 -- Scheduler asks the Director to approve an over-limit assignment.
 create or replace function public.request_override(p_section uuid, p_reason text, p_role_type text)
 returns uuid language plpgsql security definer set search_path = public as $$
-declare s record; v_id uuid; v_count int; v_limit int;
+declare s record; v_id uuid; v_count int; v_limit int; v_coord boolean;
 begin
   select s.*, c.level into s from public.sections s join public.courses c on c.id = s.course_id where s.id = p_section;
-  if not public.can_edit_level(s.level) then raise exception 'Only the % scheduler can request this override', s.level; end if;
+  v_coord := not public.can_edit_level(s.level);
+  if v_coord and not public.coordinates_course(s.course_id) then
+    raise exception 'Only the % scheduler or this programme''s coordinator can request this override', s.level; end if;
+  if s.faculty_id is null then raise exception 'Assign a lecturer before asking for an override'; end if;
+  if exists (select 1 from public.overrides o where o.id = s.override_id and o.status <> 'declined') then
+    raise exception 'An override request already exists for this section'; end if;
+  if v_coord and s.status <> 'pending_override' then
+    raise exception 'Coordinators can request an override only for a section the Scheduler has placed in Pending Director Override'; end if;
   if coalesce(trim(p_reason), '') = '' then raise exception 'A reason is required'; end if;
   v_count := public.course_count(s.faculty_id, s.term_id);
   v_limit := public.course_limit_for(s.faculty_id, s.term_id);
@@ -254,6 +272,55 @@ begin
   update public.sections set status = 'pending_override', override_id = v_id where id = p_section;
   perform public.notify_role('director', 'override_request', 'New override request: ' || public.section_label(p_section) ||
     ' (' || v_count || ' courses, limit ' || v_limit || ').', 'overrides', v_id);
+  if v_coord then
+    perform public.notify_role(case when s.level = 'UG' then 'ug_scheduler' else 'pg_scheduler' end, 'override_request',
+      'The programme coordinator asked the Director to approve the over-limit assignment for ' || public.section_label(p_section) || '.', 'overrides', v_id);
+  end if;
+  return v_id;
+end $$;
+
+-- Answer the Director's "more information" request: the level's scheduler or the programme's coordinator.
+create or replace function public.override_add_info(p_override uuid, p_reason text)
+returns void language plpgsql security definer set search_path = public as $$
+declare o record; s record;
+begin
+  select * into o from public.overrides where id = p_override;
+  select s.*, c.level into s from public.sections s join public.courses c on c.id = s.course_id where s.id = o.section_ids[1];
+  if not (public.can_edit_level(s.level) or public.coordinates_course(s.course_id)) then
+    raise exception 'Only the scheduler or this programme''s coordinator can add information'; end if;
+  if coalesce(trim(p_reason), '') = '' then raise exception 'A reason is required'; end if;
+  update public.overrides set reason = trim(p_reason), status = 'pending', requested_at = now() where id = p_override;
+  perform public.notify_role('director', 'override_request', 'More information added to the override request for ' || public.section_label(s.id) || '.', 'overrides', p_override);
+end $$;
+
+-- Coordination note about one lecturer in one term. Reaches every coordinator whose programmes the lecturer
+-- teaches in that term (UG and PG) and the schedulers of those levels.
+create or replace function public.add_coordination_note(p_faculty uuid, p_term text, p_body text)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare v_id uuid; v_fac text; v_me text; r record;
+begin
+  if coalesce(trim(p_body), '') = '' then raise exception 'Write a message'; end if;
+  if not (public.is_overview() or (public.has_role('coordinator') and exists (
+      select 1 from public.sections s where s.term_id = p_term and s.status <> 'withdrawn'
+        and (s.faculty_id = p_faculty or s.suggested_faculty_id = p_faculty) and public.coordinates_course(s.course_id)))) then
+    raise exception 'You can write notes only about lecturers who teach in your programmes'; end if;
+  insert into public.coordination_notes (faculty_id, term_id, author_user_id, body)
+  values (p_faculty, p_term, public.app_uid(), trim(p_body)) returning id into v_id;
+  select full_name into v_fac from public.faculty where id = p_faculty;
+  select full_name into v_me from public.app_users where id = public.app_uid();
+  for r in
+    select distinct pc.user_id from public.sections s join public.courses c on c.id = s.course_id
+      join public.programme_coordinators pc on pc.programme_id = c.programme_id
+      where s.term_id = p_term and s.status <> 'withdrawn' and (s.faculty_id = p_faculty or s.suggested_faculty_id = p_faculty)
+    union
+    select distinct ur.user_id from public.sections s join public.courses c on c.id = s.course_id
+      join public.user_roles ur on ur.role = case when c.level = 'UG' then 'ug_scheduler' else 'pg_scheduler' end
+      where s.term_id = p_term and s.status <> 'withdrawn' and (s.faculty_id = p_faculty or s.suggested_faculty_id = p_faculty)
+  loop
+    if r.user_id <> public.app_uid() then
+      perform public.notify(r.user_id, 'coordination_note', v_me || ' about ' || v_fac || ': ' || left(trim(p_body), 140), 'coordination_notes', v_id);
+    end if;
+  end loop;
   return v_id;
 end $$;
 
@@ -339,6 +406,114 @@ begin
   return n;
 end $$;
 
+-- ============================================================ people (System Administrator)
+-- Add or change a person, their roles, coordinator programmes and teaching profile in one step.
+-- p_person: {id?, full_name, email, active, roles[], programmes[], faculty: {staff_id, type, department, expertise[], availability}|null}
+create or replace function public.admin_save_person(p_person jsonb) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare
+  v_id uuid := nullif(p_person->>'id', '')::uuid;
+  v_fac uuid;
+  v_name text := trim(coalesce(p_person->>'full_name', ''));
+  v_email text := lower(trim(coalesce(p_person->>'email', '')));
+  v_active boolean := coalesce((p_person->>'active')::boolean, true);
+  v_roles text[] := array(select distinct jsonb_array_elements_text(coalesce(p_person->'roles', '[]')));
+  v_progs uuid[] := array(select distinct x::uuid from jsonb_array_elements_text(coalesce(p_person->'programmes', '[]')) x);
+  v_f jsonb := p_person->'faculty';
+  v_old app_users;
+  v_old_roles text[] := '{}';
+  v_old_progs uuid[] := '{}';
+  v_sens text[];
+begin
+  if not public.has_role('system_admin') then raise exception 'Only the System Administrator can add or change people'; end if;
+  if v_name = '' or v_email = '' then raise exception 'Name and email are required'; end if;
+  if v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Enter a valid email address'; end if;
+  if v_id is not null then
+    select * into v_old from app_users where id = v_id;
+    if not found then raise exception 'Person not found'; end if;
+    v_old_roles := array(select role from user_roles where user_id = v_id);
+    v_old_progs := array(select programme_id from programme_coordinators where user_id = v_id);
+    if v_id = public.app_uid() and not v_active then raise exception 'You cannot deactivate your own account'; end if;
+  end if;
+  if exists (select 1 from app_users where lower(email) = v_email and id is distinct from v_id) then
+    raise exception 'Someone already uses that email address'; end if;
+  if ('faculty' = any(v_roles) or 'coordinator' = any(v_roles)) and (v_f is null or jsonb_typeof(v_f) <> 'object') then
+    raise exception 'Faculty and coordinators need a teaching profile (staff ID and type)'; end if;
+  if 'coordinator' = any(v_roles) and cardinality(v_progs) = 0 then raise exception 'Choose at least one programme for a coordinator'; end if;
+  if not 'coordinator' = any(v_roles) then v_progs := '{}'; end if;
+
+  -- Teaching profile
+  v_fac := v_old.faculty_id;
+  if v_f is not null and jsonb_typeof(v_f) = 'object' then
+    if coalesce(trim(v_f->>'staff_id'), '') = '' then raise exception 'A staff ID is required for a teaching profile'; end if;
+    if v_fac is null then
+      insert into faculty (staff_id, full_name, type, department, expertise, email, active, max_credits, availability)
+      values (trim(v_f->>'staff_id'), v_name, coalesce(v_f->>'type', 'full_time'), nullif(v_f->>'department', ''),
+              array(select jsonb_array_elements_text(coalesce(v_f->'expertise', '[]'))), v_email, v_active,
+              case when coalesce(v_f->>'type', 'full_time') = 'full_time' then 12 else 6 end, nullif(v_f->>'availability', ''))
+      returning id into v_fac;
+    else
+      update faculty set staff_id = trim(v_f->>'staff_id'), full_name = v_name, type = coalesce(v_f->>'type', type),
+        department = nullif(v_f->>'department', ''), expertise = array(select jsonb_array_elements_text(coalesce(v_f->'expertise', '[]'))),
+        email = v_email, active = v_active where id = v_fac;
+    end if;
+  elsif v_fac is not null then
+    update faculty set active = v_active where id = v_fac and active <> v_active;
+  end if;
+
+  -- Person
+  if v_id is null then
+    insert into app_users (email, full_name, faculty_id, active) values (v_email, v_name, v_fac, v_active) returning id into v_id;
+  else
+    update app_users set email = v_email, full_name = v_name, faculty_id = v_fac, active = v_active where id = v_id;
+  end if;
+  -- An account created earlier through the sign-in page links up now.
+  update app_users set auth_user_id = (select id from auth.users where lower(email) = v_email limit 1)
+    where id = v_id and auth_user_id is null;
+
+  delete from user_roles where user_id = v_id;
+  insert into user_roles (user_id, role) select v_id, r from unnest(v_roles) r;
+  delete from programme_coordinators where user_id = v_id;
+  insert into programme_coordinators (programme_id, user_id) select pid, v_id from unnest(v_progs) pid;
+
+  if not exists (select 1 from app_users u join user_roles ur on ur.user_id = u.id where ur.role = 'system_admin' and u.active) then
+    raise exception 'The Hub must keep at least one active System Administrator';
+  end if;
+
+  if v_old.id is null or (select array_agg(x order by x) from unnest(v_old_roles) x) is distinct from (select array_agg(x order by x) from unnest(v_roles) x)
+     or (select array_agg(x order by x) from unnest(v_old_progs) x) is distinct from (select array_agg(x order by x) from unnest(v_progs) x) then
+    insert into audit (user_id, action, table_name, record_id, old_value, new_value)
+    values (public.app_uid(), 'set_roles', 'user_roles', v_id,
+            case when v_old.id is null then null else jsonb_build_object('roles', v_old_roles, 'programmes', v_old_progs) end,
+            jsonb_build_object('roles', v_roles, 'programmes', v_progs));
+  end if;
+
+  if v_old.id is null then
+    perform public.notify(v_id, 'welcome', 'You have been added to the Teaching Assignment Hub. Sign in with ' || v_email || '.', 'app_users', v_id);
+  elsif v_old_roles is distinct from v_roles then
+    perform public.notify(v_id, 'roles_changed', 'Your Hub access was changed by the System Administrator.', 'app_users', v_id);
+  end if;
+  -- Tell the Director when key access changes or someone is deactivated.
+  v_sens := array(select r from unnest(v_roles || v_old_roles) r
+                  where r in ('system_admin','director','ug_scheduler','pg_scheduler','contracts_officer')
+                    and (r = any(v_roles)) <> (r = any(v_old_roles)));
+  if cardinality(v_sens) > 0 or (v_old.id is not null and v_old.active and not v_active) then
+    perform public.notify_role('director', 'access_changed', v_name || ': ' ||
+      case when v_old.id is not null and v_old.active and not v_active then 'deactivated' else 'key access changed (' || array_to_string(v_sens, ', ') || ')' end ||
+      ' by the System Administrator.', 'app_users', v_id);
+  end if;
+  return v_id;
+end $$;
+
+-- How many current or upcoming sections a person still holds (shown before deactivating). Count only, no detail.
+create or replace function public.admin_open_assignments(p_faculty uuid) returns int
+language sql stable security definer set search_path = public as $$
+  select case when public.has_role('system_admin') then
+    (select count(*)::int from sections s join terms t on t.id = s.term_id
+     where s.faculty_id = p_faculty and s.status <> 'withdrawn' and t.end_date >= current_date)
+  else 0 end
+$$;
+
 -- ============================================================ row-level security
 alter table public.settings enable row level security;
 alter table public.academic_years enable row level security;
@@ -363,6 +538,7 @@ alter table public.comments enable row level security;
 alter table public.queries enable row level security;
 alter table public.notifications enable row level security;
 alter table public.audit enable row level security;
+alter table public.coordination_notes enable row level security;
 
 -- Reference data everyone signed in may read.
 create policy read_all on public.settings for select to authenticated using (true);
@@ -379,14 +555,18 @@ create policy read_all on public.duty_weightings for select to authenticated usi
 create policy director_edit on public.duty_weightings for all to authenticated using (public.has_role('director')) with check (public.has_role('director'));
 
 -- People
+-- Deactivated people still read their own row, so the app can tell them they are deactivated.
 create policy self_or_overview on public.app_users for select to authenticated
-  using (id = public.app_uid() or public.is_overview() or public.has_role('contracts_officer'));
-create policy own_roles on public.user_roles for select to authenticated using (user_id = public.app_uid() or public.is_overview());
-create policy own_links on public.programme_coordinators for select to authenticated using (user_id = public.app_uid() or public.is_overview());
+  using (auth_user_id = auth.uid() or public.is_overview() or public.has_role('contracts_officer') or public.has_role('system_admin')
+         or public.has_role('coordinator'));  -- coordinators: staff directory, so note and message authors show by name
+create policy own_roles on public.user_roles for select to authenticated using (user_id = public.app_uid() or public.is_overview() or public.has_role('system_admin'));
+create policy own_links on public.programme_coordinators for select to authenticated using (user_id = public.app_uid() or public.is_overview() or public.has_role('system_admin') or public.has_role('coordinator'));
+-- No direct insert/update/delete on people tables: the System Administrator uses RPC admin_save_person.
 
 -- Faculty profiles: own record, or overview roles and Contracts/Admin. Coordinators get names via RPC only.
 create policy faculty_read on public.faculty for select to authenticated
-  using (id = public.my_faculty_id() or public.is_overview() or public.has_role('contracts_officer'));
+  using (id = public.my_faculty_id() or public.is_overview() or public.has_role('contracts_officer') or public.has_role('system_admin')
+         or public.my_lecturer(id));
 create policy faculty_admin on public.faculty for all to authenticated
   using (public.has_role('contracts_officer') or public.is_scheduler()) with check (public.has_role('contracts_officer') or public.is_scheduler());
 
@@ -394,7 +574,8 @@ create policy faculty_admin on public.faculty for all to authenticated
 create policy sections_read on public.sections for select to authenticated
   using (public.is_overview() or public.has_role('contracts_officer')
          or faculty_id = public.my_faculty_id()
-         or public.coordinates_course(course_id));
+         or public.coordinates_course(course_id)
+         or (public.has_role('coordinator') and status <> 'withdrawn'));  -- the shared UG + PG schedule
 create policy sections_sched_write on public.sections for all to authenticated
   using (public.can_edit_level((select level from public.courses c where c.id = course_id)))
   with check (public.can_edit_level((select level from public.courses c where c.id = course_id)));
@@ -408,11 +589,13 @@ create policy coord_delete on public.sections for delete to authenticated
   using (public.coordinates_course(course_id) and status = 'requested');
 
 -- Overrides: schedulers and Director see the register; changes go through RPCs.
-create policy overrides_read on public.overrides for select to authenticated using (public.is_overview());
+create policy overrides_read on public.overrides for select to authenticated
+  using (public.is_overview() or requested_by = public.app_uid()
+         or exists (select 1 from public.sections s where s.id = any(section_ids) and public.coordinates_course(s.course_id)));
 
 -- Leave: dates and "on leave" for overview roles, Contracts/Admin and the faculty member.
 create policy leave_read on public.leave for select to authenticated
-  using (public.is_overview() or public.has_role('contracts_officer') or faculty_id = public.my_faculty_id());
+  using (public.is_overview() or public.has_role('contracts_officer') or faculty_id = public.my_faculty_id() or public.my_lecturer(faculty_id));
 create policy leave_write on public.leave for all to authenticated
   using (public.has_role('contracts_officer') or public.has_role('director'))
   with check (public.has_role('contracts_officer') or public.has_role('director'));
@@ -426,12 +609,12 @@ create policy leave_private_write on public.leave_private for all to authenticat
 
 -- Duties and supervision
 create policy duties_read on public.duties for select to authenticated
-  using (public.is_overview() or public.has_role('contracts_officer') or faculty_id = public.my_faculty_id());
+  using (public.is_overview() or public.has_role('contracts_officer') or faculty_id = public.my_faculty_id() or public.my_lecturer(faculty_id));
 create policy duties_write on public.duties for all to authenticated
   using (public.has_role('contracts_officer') or public.has_role('director'))
   with check (public.has_role('contracts_officer') or public.has_role('director'));
 create policy supervision_read on public.supervision for select to authenticated
-  using (public.is_overview() or public.has_role('contracts_officer') or faculty_id = public.my_faculty_id());
+  using (public.is_overview() or public.has_role('contracts_officer') or faculty_id = public.my_faculty_id() or public.my_lecturer(faculty_id));
 create policy supervision_write on public.supervision for all to authenticated
   using (public.has_role('contracts_officer') or public.has_role('director'))
   with check (public.has_role('contracts_officer') or public.has_role('director'));
@@ -457,13 +640,18 @@ create policy queries_insert on public.queries for insert to authenticated
 create policy queries_answer on public.queries for update to authenticated
   using (public.is_overview() or public.has_role('contracts_officer'));
 
+-- Coordination notes: about my lecturers, or written by me; overview roles see all. Written via RPC only.
+create policy notes_read on public.coordination_notes for select to authenticated
+  using (public.is_overview() or author_user_id = public.app_uid() or public.my_lecturer(faculty_id) or faculty_id = public.my_faculty_id());
+
 -- Notifications: your own only.
 create policy notif_own on public.notifications for select to authenticated using (recipient_user_id = public.app_uid());
 create policy notif_mark on public.notifications for update to authenticated
   using (recipient_user_id = public.app_uid()) with check (recipient_user_id = public.app_uid());
 
 -- Audit log: Director and schedulers read; written only by triggers.
-create policy audit_read on public.audit for select to authenticated using (public.is_overview());
+create policy audit_read on public.audit for select to authenticated
+  using (public.is_overview() or (public.has_role('system_admin') and table_name in ('app_users','user_roles','faculty')));
 
 -- Anonymous visitors get nothing.
 revoke all on all tables in schema public from anon;

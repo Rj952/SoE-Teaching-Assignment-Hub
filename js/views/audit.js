@@ -3,16 +3,18 @@ import { esc, $, on, opt, emptyState, paged, pager } from '../ui.js';
 import { fmtDateTime } from '../rules.js';
 import { exportCSV } from '../export.js';
 
-const FIELDS = ['status', 'faculty_id', 'day', 'start_time', 'end_time', 'room_id', 'cap', 'actual_enrolment', 'needs_reassignment', 'override_approved', 'is_full', 'start_date', 'end_date', 'value', 'course_limit', 'workload_threshold', 'decision', 'warning', 'message', 'reason', 'director_comment'];
+const FIELDS = ['status', 'faculty_id', 'day', 'start_time', 'end_time', 'room_id', 'cap', 'actual_enrolment', 'needs_reassignment', 'override_approved', 'is_full', 'start_date', 'end_date', 'value', 'course_limit', 'workload_threshold', 'decision', 'warning', 'message', 'reason', 'director_comment', 'full_name', 'email', 'active', 'roles', 'programmes', 'staff_id', 'type', 'department'];
 
 function diff(S, a) {
   const o = a.old_value || {}, n = a.new_value || {};
   const keys = FIELDS.filter(k => k in n || k in o).filter(k => JSON.stringify(o[k]) !== JSON.stringify(n[k]));
-  const show = (k, v) => k === 'faculty_id' ? (S.ix.fac.get(v)?.full_name || (v ? 'lecturer' : 'none')) : k === 'room_id' ? (S.ix.room.get(v)?.name || (v ? 'room' : 'none')) : v == null ? 'blank' : String(v);
+  const show = (k, v) => k === 'programmes' ? ((v || []).map(id => S.programmes.find(p => p.id === id)?.code || S.programmes.find(p => p.id === id)?.name || id).join(', ') || 'none') : Array.isArray(v) ? (v.join(', ') || 'none') : k === 'faculty_id' ? (S.ix.fac.get(v)?.full_name || (v ? 'lecturer' : 'none')) : k === 'room_id' ? (S.ix.room.get(v)?.name || (v ? 'room' : 'none')) : v == null ? 'blank' : String(v);
   return keys.map(k => `${k.replace(/_/g, ' ')}: ${a.old_value ? show(k, o[k]) + ' → ' : ''}${show(k, n[k])}`).join('; ');
 }
 function what(S, a) {
   if (a.table_name === 'sections') { const s = S.ix.sec.get(a.record_id); if (s) { const c = S.ix.course.get(s.course_id); return `${c.code} ${s.section_no}`; } }
+  if (a.table_name === 'app_users' || a.table_name === 'user_roles') return 'Person: ' + (S.ix.user.get(a.record_id)?.full_name || 'removed');
+  if (a.table_name === 'faculty') return 'Teaching profile: ' + (S.ix.fac.get(a.record_id)?.full_name || '');
   return a.table_name;
 }
 
