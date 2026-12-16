@@ -247,7 +247,7 @@ function workload(App, el) {
   const S = App.S; const term = App.term;
   const rows = myLecturers(S, term);
   const myProgIds = S.programme_coordinators.filter(p => p.user_id === S.me.id).map(p => p.programme_id);
-  const coordsOf = progId => (S.coordLinks || S.programme_coordinators).filter(x => x.programme_id === progId).map(x => S.ix.user.get(x.user_id)?.full_name).filter(Boolean);
+  const coordIdsOf = progId => (S.coordLinks || S.programme_coordinators).filter(x => x.programme_id === progId && x.user_id !== S.me.id).map(x => x.user_id);
   const notesFor = fid => (S.coordination_notes || []).filter(n => n.faculty_id === fid && n.term_id === term);
   el.innerHTML = `<div class="toolbar">${App.termSelect('wl-term')}<p class="small muted toolbar-note">Everyone teaching or suggested in your programmes this term. Courses are counted across UG and PG together; the limit is ${S.settings.course_limit} per semester.</p></div>
     <div class="kpis">${kpi('Lecturers', rows.length)}${kpi('Over the limit', rows.filter(x => x.L.over).length, rows.some(x => x.L.over) ? 'red' : '')}
@@ -268,10 +268,15 @@ function workload(App, el) {
             return `<tr class="${yours ? 'row-yours' : ''}"><td><span class="code">${esc(c.code)}</span> ${esc(s.section_no)} <span class="small">${esc(c.title)}</span></td><td>${esc(pg?.code || '')} <span class="small muted">${esc(c.level)}</span>${yours ? ' <span class="chip chip-role">Yours</span>' : ''}</td><td>${statusBadge(s.status)}</td><td class="small">${s.day ? `${s.day} ${s.start_time}` : 'Not set'}</td></tr>`; }).join('') || '<tr><td colspan="4" class="muted">No courses assigned this term.</td></tr>'}
         </tbody></table></div>
         ${L.secs.filter(s => myProgIds.includes(courseOf(S, s).programme_id)).map(s => overrideLine(S, s)).join('')}
-        ${otherProgs.length ? `<p class="small">Also teaching for: ${otherProgs.map(pid => { const pg = S.ix.prog.get(pid); const cs = coordsOf(pid); return `<b>${esc(pg?.code || '')}</b> (${esc(pg?.level || '')})${cs.length ? ' · coordinator ' + esc(cs.join(', ')) : ''}`; }).join('; ')}</p>` : ''}
+        ${otherProgs.length ? `<div class="small also">Also teaching for: ${otherProgs.map(pid => { const pg = S.ix.prog.get(pid); const cs = coordIdsOf(pid); return `<span class="also-item"><b>${esc(pg?.code || '')}</b> (${esc(pg?.level || '')})${cs.map(uid => ` · ${esc(S.ix.user.get(uid)?.full_name || '')} <button class="btn btn-sm btn-ghost" data-dm="${uid}" data-dmfac="${f.id}">Message</button>`).join('')}</span>`; }).join('')}</div>` : ''}
         <div class="sub-actions"><button class="btn btn-sm" data-notes="${f.id}">${n ? `Coordinator notes (${n})` : 'Write a coordinator note'}</button></div>
       </li>`; }).join('')}</ul>` : emptyState('No lecturers are assigned to your programmes in this term yet.')}`;
   on(el, 'click', '[data-notes]', (e, b) => notesDialog(App, b.dataset.notes, term));
+  bindDm(App, el);
+}
+// Jump to Messages with that coordinator, tagged with the lecturer.
+function bindDm(App, el) {
+  on(el, 'click', '[data-dm]', (e, b) => { App.state.msg = { with: b.dataset.dm, about: b.dataset.dmfac || '' }; App.go('messages'); });
 }
 
 async function notesDialog(App, fid, term) {
@@ -308,18 +313,21 @@ function allProgrammes(App, el) {
   });
   const info = paged(rows, st.page, 60);
   const loadChip = fid => {
-    if (!fid || !mineIds.has(fid)) return '';
-    const L = loadOf(S, fid, term);
-    return ` <span class="flag ${L.over ? 'flag-red' : L.high ? 'flag-amber' : 'flag-blue'}" title="Courses this term across UG and PG"><span class="flag-dot" aria-hidden="true"></span>${L.count}/${L.limit}</span>`;
+    if (!fid) return '';
+    const n = (S.ix.secByTermFac.get(term + '|' + fid) || []).length, lim = limitOf(S, fid, term);
+    return ` <span class="flag ${n > lim ? 'flag-red' : n === lim ? 'flag-amber' : 'flag-blue'}" title="Courses this term across UG and PG, against their limit"><span class="flag-dot" aria-hidden="true"></span>${n}/${lim}</span>`;
   };
   const all = S.sections.filter(s => s.term_id === term && s.status !== 'withdrawn');
   const cnt = lvl => all.filter(s => courseOf(S, s).level === lvl);
-  el.innerHTML = `<div class="toolbar">${App.termSelect('ap-term')}
+  st.allTab ||= 'schedule';
+  const sub = `<div class="tabs big" role="tablist"><button role="tab" class="tab" data-at="schedule" aria-selected="${st.allTab === 'schedule'}">Schedule</button><button role="tab" class="tab" data-at="counts" aria-selected="${st.allTab === 'counts'}">Workload: every lecturer</button></div>`;
+  if (st.allTab === 'counts') { allCounts(App, el, sub); return; }
+  el.innerHTML = `${sub}<div class="toolbar">${App.termSelect('ap-term')}
       <label class="inline-field"><span>Level</span><select id="ap-lvl">${opt('', 'UG + PG', st.lvl)}${opt('UG', 'Undergraduate', st.lvl)}${opt('PG', 'Graduate', st.lvl)}</select></label>
       <label class="inline-field"><span>Programme</span><select id="ap-prog"><option value="">All programmes</option>${S.programmes.map(p => opt(p.id, `${p.code} · ${p.name}${myProgIds.includes(p.id) ? ' (yours)' : ''}`, st.prog)).join('')}</select></label>
       <label class="inline-field"><span>Search</span><input type="search" id="ap-q" value="${esc(st.q)}" placeholder="Course or lecturer"></label>
       <div class="toolbar-end"><button class="btn" data-ax="csv">CSV</button><button class="btn" data-ax="xlsx">Excel</button></div></div>
-    <p class="small muted">The whole ${esc(termLabel(S, term))} schedule for both levels, so UG and PG coordinators work from the same picture. You can change only your own programmes; the count beside a lecturer (courses / limit, UG + PG) shows for lecturers who also teach in your programmes.</p>
+    <p class="small muted">The whole ${esc(termLabel(S, term))} schedule for both levels, so UG and PG coordinators work from the same picture. You can change only your own programmes; the count beside each lecturer is their courses this term across UG and PG, against their limit.</p>
     <div class="kpis">${kpi('UG sections', cnt('UG').length)}${kpi('PG sections', cnt('PG').length)}${kpi('Unstaffed', all.filter(s => !s.faculty_id).length, all.some(s => !s.faculty_id) ? 'red' : '')}${kpi('Awaiting Director override', all.filter(s => s.status === 'pending_override').length, 'amber')}${kpi('Your lecturers over the limit', [...mineIds].filter(id => loadOf(S, id, term).over).length, 'red')}</div>
     ${rows.length ? `<div class="table-wrap"><table class="data"><thead><tr><th scope="col">Level</th><th scope="col">Programme</th><th scope="col">Course</th><th scope="col">Lecturer</th><th scope="col">Status</th><th scope="col">Day / time</th></tr></thead><tbody>
       ${info.rows.map(s => { const c = courseOf(S, s); const pg = S.ix.prog.get(c.programme_id); const yours = myProgIds.includes(c.programme_id);
@@ -327,6 +335,7 @@ function allProgrammes(App, el) {
           <td><span class="code">${esc(c.code)}</span> ${esc(s.section_no)} <span class="small">${esc(c.title)}</span></td>
           <td>${s.faculty_id ? esc(facName(S, s.faculty_id)) + loadChip(s.faculty_id) : '<span class="unstaffed">Unstaffed</span>'}</td>
           <td>${statusBadge(s.status)}</td><td class="small">${s.day ? `${s.day} ${s.start_time}-${s.end_time}` : 'Not set'}</td></tr>`; }).join('')}</tbody></table></div>${pager(info, 'ap')}` : emptyState('No sections match.')}`;
+  on(el, 'click', '[data-at]', (e, b) => { st.allTab = b.dataset.at; App.render(); $(`[data-at="${st.allTab}"]`)?.focus(); });
   $('#ap-lvl', el).onchange = e => { st.lvl = e.target.value; st.page = 1; App.render(); };
   $('#ap-prog', el).onchange = e => { st.prog = e.target.value; st.page = 1; App.render(); };
   const qi = $('#ap-q', el);
@@ -338,4 +347,49 @@ function allProgrammes(App, el) {
       { label: 'Status', get: s => STATUS[s.status]?.label || s.status }, { label: 'Day', get: s => s.day || '' }, { label: 'Start', get: s => s.start_time || '' }, { label: 'End', get: s => s.end_time || '' }];
     (b.dataset.ax === 'csv' ? exportCSV : exportXLSX)('all-programmes-' + term, cols, rows, 'All programmes');
   });
+}
+
+// Effective course limit for any lecturer: from my own lecturers' full load, otherwise the number the
+// database gives coordinators (faculty_availability), never the reason for a reduced limit.
+function limitOf(S, fid, term) {
+  if (S.ix.fac.has(fid)) return loadOf(S, fid, term).limit;
+  return S.limits?.[term]?.get(fid) ?? S.settings.course_limit;
+}
+
+// Workload of every lecturer in both levels: course counts only (these follow from the shared schedule).
+// Duties, supervision and leave detail stay limited to my own lecturers (Lecturer workload tab).
+function allCounts(App, el, sub) {
+  const S = App.S; const st = App.state.coord; const term = App.term;
+  const myProgIds = S.programme_coordinators.filter(p => p.user_id === S.me.id).map(p => p.programme_id);
+  const links = S.coordLinks || S.programme_coordinators;
+  const secs = S.sections.filter(s => s.term_id === term && s.status !== 'withdrawn' && s.faculty_id);
+  const byFac = new Map();
+  for (const s of secs) { if (!byFac.has(s.faculty_id)) byFac.set(s.faculty_id, []); byFac.get(s.faculty_id).push(s); }
+  const rows = [...byFac.entries()].map(([fid, list]) => {
+    const ug = list.filter(s => courseOf(S, s).level === 'UG').length, pg = list.length - ug, lim = limitOf(S, fid, term);
+    const progs = [...new Set(list.map(s => courseOf(S, s).programme_id))];
+    return { fid, name: facName(S, fid), ug, pg, n: list.length, lim, progs, both: ug && pg, mine: progs.some(p => myProgIds.includes(p)) };
+  }).filter(r => (!st.clvl || (st.clvl === 'both' ? r.both : st.clvl === 'UG' ? r.ug : r.pg)) && (!st.q || r.name.toLowerCase().includes(st.q.toLowerCase())))
+    .sort((a, b) => (b.n - b.lim) - (a.n - a.lim) || a.name.localeCompare(b.name));
+  const unavailable = S.unavailable?.[term] || new Set();
+  el.innerHTML = `${sub}<div class="toolbar">${App.termSelect('ac-term')}
+      <label class="inline-field"><span>Show</span><select id="ac-lvl">${opt('', 'Everyone teaching', st.clvl)}${opt('both', 'Teaching in both UG and PG', st.clvl)}${opt('UG', 'Teaching UG', st.clvl)}${opt('PG', 'Teaching PG', st.clvl)}</select></label>
+      <label class="inline-field"><span>Search</span><input type="search" id="ac-q" value="${esc(st.q)}" placeholder="Lecturer"></label>
+      <div class="toolbar-end"><button class="btn" data-acx="csv">CSV</button><button class="btn" data-acx="xlsx">Excel</button></div></div>
+    <p class="small muted">Every lecturer with existing assignments in ${esc(termLabel(S, term))}, counted across UG and PG against their course limit (${S.settings.course_limit}, or lower after a partial release). Duties and leave detail show only for lecturers in your programmes, under <b>Lecturer workload</b>.</p>
+    <div class="kpis">${kpi('Lecturers teaching', rows.length)}${kpi('In both UG and PG', rows.filter(r => r.both).length, 'blue')}${kpi('At their limit', rows.filter(r => r.n === r.lim).length, 'amber')}${kpi('Over their limit', rows.filter(r => r.n > r.lim).length, rows.some(r => r.n > r.lim) ? 'red' : '')}</div>
+    ${rows.length ? `<div class="table-wrap"><table class="data"><thead><tr><th scope="col">Lecturer</th><th scope="col">UG</th><th scope="col">PG</th><th scope="col">Courses / limit</th><th scope="col">Programmes</th><th scope="col">Coordinators to contact</th></tr></thead><tbody>
+      ${rows.map(r => `<tr class="${r.mine ? 'row-yours' : ''}"><th scope="row">${esc(r.name)}${unavailable.has(r.fid) ? ' <span class="flag flag-grey"><span class="flag-dot" aria-hidden="true"></span>Unavailable</span>' : ''}</th><td>${r.ug}</td><td>${r.pg}</td>
+        <td><span class="flag ${r.n > r.lim ? 'flag-red' : r.n === r.lim ? 'flag-amber' : 'flag-blue'}"><span class="flag-dot" aria-hidden="true"></span>${r.n} / ${r.lim}${r.n > r.lim ? ' · over' : r.n === r.lim ? ' · full' : ''}</span></td>
+        <td>${r.progs.map(pid => { const pg = S.ix.prog.get(pid); return `<span class="lvl lvl-${pg.level}">${pg.level}</span> ${esc(pg.code)}${myProgIds.includes(pid) ? ' <span class="chip chip-role">Yours</span>' : ''}`; }).join('<br>')}</td>
+        <td class="small">${[...new Set(r.progs.filter(p => !myProgIds.includes(p)).flatMap(p => links.filter(l => l.programme_id === p).map(l => l.user_id)))].filter(u => u !== S.me.id)
+          .map(u => `${esc(S.ix.user.get(u)?.full_name || '')} <button class="btn btn-sm btn-ghost" data-dm="${u}" data-dmfac="${r.fid}">Message</button>`).join('<br>') || '<span class="muted">Only your programmes</span>'}</td></tr>`).join('')}
+    </tbody></table></div>` : emptyState('No lecturers match.')}`;
+  on(el, 'click', '[data-at]', (e, b) => { st.allTab = b.dataset.at; App.render(); $(`[data-at="${st.allTab}"]`)?.focus(); });
+  $('#ac-lvl', el).onchange = e => { st.clvl = e.target.value; App.render(); };
+  const qi = $('#ac-q', el); qi.onchange = () => { st.q = qi.value; App.render(); $('#ac-q')?.focus(); };
+  bindDm(App, el);
+  on(el, 'click', '[data-acx]', (e, b) => (b.dataset.acx === 'csv' ? exportCSV : exportXLSX)('lecturer-course-counts-' + term, [
+    { label: 'Lecturer', get: r => r.name }, { label: 'UG courses', get: r => r.ug }, { label: 'PG courses', get: r => r.pg }, { label: 'Total', get: r => r.n }, { label: 'Limit', get: r => r.lim },
+    { label: 'Programmes', get: r => r.progs.map(p => S.ix.prog.get(p)?.code).join('; ') }], rows, 'Course counts'));
 }

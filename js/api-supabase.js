@@ -4,7 +4,7 @@ import { index, today } from './rules.js';
 
 const TABLES = ['settings', 'academic_years', 'terms', 'programmes', 'rooms', 'courses', 'duty_types', 'duty_weightings',
   'faculty', 'user_roles', 'programme_coordinators', 'sections', 'overrides', 'leave', 'leave_private', 'duties',
-  'supervision', 'contracts', 'comments', 'queries', 'notifications', 'audit', 'coordination_notes'];
+  'supervision', 'contracts', 'comments', 'queries', 'notifications', 'audit', 'coordination_notes', 'direct_messages'];
 
 export class SupabaseBackend {
   mode = 'supabase';
@@ -51,11 +51,12 @@ export class SupabaseBackend {
     if (S.roles.includes('coordinator')) {
       S.coordLinks = S.programme_coordinators;
       S.facultyNames = await this.rpc('my_programme_faculty_names');
-      S.unavailable = {};
+      S.unavailable = {}; S.limits = {};
       const active = S.terms.filter(t => t.end_date >= today());
       for (const t of active) {
         const av = await this.rpc('faculty_availability', { p_term: t.id });
         S.unavailable[t.id] = new Set(av.filter(x => !x.available).map(x => x.id));
+        S.limits[t.id] = new Map(av.map(x => [x.id, x.course_limit]));
         for (const x of av) if (!S.facultyNames.some(f => f.id === x.id)) S.facultyNames.push({ id: x.id, full_name: x.full_name, expertise: x.expertise });
       }
       S.contractStages = await this.rpc('my_programme_contract_stages');
@@ -80,6 +81,8 @@ export class SupabaseBackend {
   requestOverride(id, reason, type) { return this.rpc('request_override', { p_section: id, p_reason: reason, p_role_type: type }); }
   decideOverride(id, d, c) { return this.rpc('decide_override', { p_override: id, p_decision: d, p_comment: c }); }
   updateOverrideReason(id, reason) { return this.rpc('override_add_info', { p_override: id, p_reason: reason }); }
+  sendDirectMessage(to, body, about = {}) { return this.rpc('send_direct_message', { p_to: to, p_body: body, p_faculty: about.faculty_id || null, p_term: about.term_id || null }); }
+  markMessagesRead(from) { return this.rpc('mark_messages_read', { p_from: from }); }
   addCoordinationNote(fid, term, body) { return this.rpc('add_coordination_note', { p_faculty: fid, p_term: term, p_body: body }); }
   facultyRespond(id, action, msg) { return this.rpc('faculty_respond', { p_section: id, p_action: action, p_message: msg || null }); }
   async addQuery(table, id, body) { const me = await this.meRow(); await this.q(this.sb.from('queries').insert({ faculty_id: me.faculty_id, target_table: table, target_id: id, body })); }

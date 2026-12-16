@@ -293,6 +293,33 @@ begin
   perform public.notify_role('director', 'override_request', 'More information added to the override request for ' || public.section_label(s.id) || '.', 'overrides', p_override);
 end $$;
 
+-- Direct message from one programme coordinator to another.
+create or replace function public.is_active_coordinator(p_user uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.app_users u join public.user_roles r on r.user_id = u.id
+                 where u.id = p_user and u.active and r.role = 'coordinator')
+$$;
+create or replace function public.send_direct_message(p_to uuid, p_body text, p_faculty uuid default null, p_term text default null)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare v_id uuid; v_me text; v_fac text;
+begin
+  if not public.is_active_coordinator(public.app_uid()) then raise exception 'Only programme coordinators can send direct messages'; end if;
+  if not public.is_active_coordinator(p_to) or p_to = public.app_uid() then raise exception 'You can message other programme coordinators only'; end if;
+  if coalesce(trim(p_body), '') = '' then raise exception 'Write a message'; end if;
+  insert into public.direct_messages (from_user_id, to_user_id, body, faculty_id, term_id)
+  values (public.app_uid(), p_to, left(trim(p_body), 4000), p_faculty, p_term) returning id into v_id;
+  select full_name into v_me from public.app_users where id = public.app_uid();
+  select full_name into v_fac from public.faculty where id = p_faculty;
+  perform public.notify(p_to, 'direct_message', 'Message from ' || v_me || coalesce(' about ' || v_fac, '') || ': ' || left(trim(p_body), 120), 'direct_messages', v_id);
+  return v_id;
+end $$;
+create or replace function public.mark_messages_read(p_from uuid) returns void
+language sql security definer set search_path = public as $$
+  update public.direct_messages set read_at = now() where to_user_id = public.app_uid() and from_user_id = p_from and read_at is null;
+  update public.notifications n set read = true where n.recipient_user_id = public.app_uid() and n.type = 'direct_message' and not n.read
+    and exists (select 1 from public.direct_messages m where m.id = n.related_id and m.from_user_id = p_from);
+$$;
+
 -- Coordination note about one lecturer in one term. Reaches every coordinator whose programmes the lecturer
 -- teaches in that term (UG and PG) and the schedulers of those levels.
 create or replace function public.add_coordination_note(p_faculty uuid, p_term text, p_body text)
@@ -362,10 +389,11 @@ begin
 end $$;
 
 -- Coordinators: faculty names + availability only (no reasons, no load, no contract details).
+-- course_limit: the effective number only (setting minus any partial release), never the reason.
 create or replace function public.faculty_availability(p_term text)
-returns table (id uuid, full_name text, expertise text[], available boolean)
+returns table (id uuid, full_name text, expertise text[], available boolean, course_limit int)
 language sql stable security definer set search_path = public as $$
-  select f.id, f.full_name, f.expertise, not public.on_full_leave(f.id, p_term)
+  select f.id, f.full_name, f.expertise, not public.on_full_leave(f.id, p_term), public.course_limit_for(f.id, p_term)
   from public.faculty f
   where f.active and (public.has_role('coordinator') or public.is_overview())
   order by f.full_name
@@ -539,6 +567,7 @@ alter table public.queries enable row level security;
 alter table public.notifications enable row level security;
 alter table public.audit enable row level security;
 alter table public.coordination_notes enable row level security;
+alter table public.direct_messages enable row level security;
 
 -- Reference data everyone signed in may read.
 create policy read_all on public.settings for select to authenticated using (true);
@@ -643,6 +672,10 @@ create policy queries_answer on public.queries for update to authenticated
 -- Coordination notes: about my lecturers, or written by me; overview roles see all. Written via RPC only.
 create policy notes_read on public.coordination_notes for select to authenticated
   using (public.is_overview() or author_user_id = public.app_uid() or public.my_lecturer(faculty_id) or faculty_id = public.my_faculty_id());
+
+-- Direct messages: only the sender and the recipient. Sent and marked read via RPCs only.
+create policy dm_read on public.direct_messages for select to authenticated
+  using (from_user_id = public.app_uid() or to_user_id = public.app_uid());
 
 -- Notifications: your own only.
 create policy notif_own on public.notifications for select to authenticated using (recipient_user_id = public.app_uid());

@@ -3,7 +3,7 @@
 import { scopeFor, rolesOf } from './policy.js';
 import { index, checkSection, SENDABLE, today, workingDaysSince, loadOf, dutiesFor, fullLeaveIn, overlaps, levelOf } from './rules.js';
 
-const KEY = 'soe-hub-demo-v4';
+const KEY = 'soe-hub-demo-v5';
 export const ROLES = ['system_admin', 'director', 'ug_scheduler', 'pg_scheduler', 'contracts_officer', 'coordinator', 'faculty'];
 // Roles that carry wide access: the Director is told whenever someone gains or loses one.
 const SENSITIVE = ['system_admin', 'director', 'ug_scheduler', 'pg_scheduler', 'contracts_officer'];
@@ -360,6 +360,32 @@ export class DemoBackend {
     for (const u of to) this.notify(u, 'coordination_note', `${me} about ${fac} (${t.name} ${y.label}): ${n.body.slice(0, 140)}`, 'coordination_notes', n.id);
     this.persist();
     return n;
+  }
+
+  // ---------------------------------------------------------------- direct messages between coordinators
+  isActiveCoordinator(uid) {
+    const u = this.db.users.find(x => x.id === uid);
+    return !!u && u.active !== false && rolesOf(this.db, uid).includes('coordinator');
+  }
+  async sendDirectMessage(toUserId, body, about = {}) {
+    this.must(this.isActiveCoordinator(this.uid), 'Only programme coordinators can send direct messages.');
+    this.must(this.isActiveCoordinator(toUserId), 'You can message other programme coordinators only.');
+    this.must(toUserId !== this.uid, 'Choose another coordinator.');
+    this.must(body && body.trim(), 'Write a message.');
+    const m = { id: uuid(), from_user_id: this.uid, to_user_id: toUserId, body: body.trim().slice(0, 4000),
+      faculty_id: about.faculty_id || null, term_id: about.term_id || null, at: now(), read_at: null };
+    (this.db.direct_messages ||= []).push(m);
+    const me = this.db.users.find(u => u.id === this.uid).full_name;
+    const fac = m.faculty_id ? this.db.faculty.find(f => f.id === m.faculty_id)?.full_name : null;
+    this.notify(toUserId, 'direct_message', `Message from ${me}${fac ? ` about ${fac}` : ''}: ${m.body.slice(0, 120)}`, 'direct_messages', m.id);
+    this.persist();
+    return m;
+  }
+  async markMessagesRead(fromUserId) {
+    for (const m of this.db.direct_messages || []) if (m.to_user_id === this.uid && m.from_user_id === fromUserId && !m.read_at) m.read_at = now();
+    for (const n of this.db.notifications) if (n.recipient_user_id === this.uid && n.type === 'direct_message' && !n.read &&
+      (this.db.direct_messages || []).some(m => m.id === n.related_id && m.from_user_id === fromUserId)) n.read = true;
+    this.persist();
   }
 
   // ---------------------------------------------------------------- people (System Administrator only)

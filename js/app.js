@@ -15,6 +15,7 @@ import * as Records from './views/records.js';
 import * as Archive from './views/archive.js';
 import * as Audit from './views/audit.js';
 import * as People from './views/people.js';
+import * as Messages from './views/messages.js';
 
 const ROLE_LABEL = {
   system_admin: 'System Administrator',
@@ -27,13 +28,13 @@ const NAV = {
   pg_scheduler: ['board', 'load', 'rooms', 'contracts', 'archive', 'audit'],
   director: ['director', 'board', 'load', 'rooms', 'contracts', 'records', 'archive', 'audit'],
   contracts_officer: ['contracts', 'records', 'archive'],
-  coordinator: ['coordinator', 'archive'],
+  coordinator: ['coordinator', 'messages', 'archive'],
   faculty: ['mine'],
 };
 const VIEWS = {
   board: ['Scheduler Board', Board], load: ['Faculty Load', Load], director: ['Director Overview', Director],
   coordinator: ['My Programmes', Coord], mine: ['My Teaching', Mine], contracts: ['Adjunct Contracts', Contracts],
-  rooms: ['Room Grid', Rooms], records: ['Leave & Duties', Records], archive: ['Archive', Archive], audit: ['Audit Log', Audit], people: ['People & Access', People],
+  rooms: ['Room Grid', Rooms], records: ['Leave & Duties', Records], archive: ['Archive', Archive], audit: ['Audit Log', Audit], people: ['People & Access', People], messages: ['Messages', Messages],
 };
 
 export const App = {
@@ -141,7 +142,7 @@ App.render = function () {
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
     <div class="brand"><span class="brand-mark" aria-hidden="true">SoE</span><span class="brand-text">Teaching Assignment <b>Hub</b></span></div>
-    <nav class="nav" aria-label="Main">${NAV[this.role].map(v => `<a href="#/${v}" ${v === view ? 'aria-current="page"' : ''}>${VIEWS[v][0]}</a>`).join('')}</nav>
+    <nav class="nav" aria-label="Main">${NAV[this.role].map(v => { const n = v === 'messages' ? Messages.unreadMessages(this.S) : 0; return `<a href="#/${v}" ${v === view ? 'aria-current="page"' : ''}>${VIEWS[v][0]}${n ? ` <span class="nav-n" aria-label="${n} unread">${n}</span>` : ''}</a>`; }).join('')}</nav>
     <div class="who">
       <button class="icon-btn bell" id="bell" aria-label="Notifications, ${unread} unread" aria-haspopup="dialog">🔔${unread ? `<span class="bell-n" aria-hidden="true">${unread}</span>` : ''}</button>
       ${this.S.roles.length > 1 ? `<label class="inline-field role-switch"><span class="sr-only">Role</span><select id="role-pick">${this.S.roles.map(r => opt(r, ROLE_LABEL[r], this.role)).join('')}</select></label>` : `<span class="role-pill">${ROLE_LABEL[this.role]}</span>`}

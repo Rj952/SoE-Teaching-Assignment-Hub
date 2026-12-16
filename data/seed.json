@@ -7187,6 +7187,28 @@
    "at": "2026-12-12T09:05:00"
   }
  ],
+ "direct_messages": [
+  {
+   "id": "691dda6b-0bdb-57d6-a256-7a5fde0b8501",
+   "from_user_id": "c18b1677-932b-59d3-906c-549c9840fe93",
+   "to_user_id": "ef5b72a8-0f98-5a44-9d11-c97d0935d2bd",
+   "body": "Hi Paulette, Dr. Whyte is on four courses this semester, two of them yours. Could PRI2102 go to Mrs. Barrett so LIT keeps her for the seminar?",
+   "faculty_id": "699749fc-2f0d-5ab2-955b-a70e41a43389",
+   "term_id": "2026-27-S2",
+   "at": "2026-12-13T10:10:00",
+   "read_at": "2026-12-13T12:00:00"
+  },
+  {
+   "id": "1419cc11-b151-5e44-bddd-3fbe2dacc0be",
+   "from_user_id": "ef5b72a8-0f98-5a44-9d11-c97d0935d2bd",
+   "to_user_id": "c18b1677-932b-59d3-906c-549c9840fe93",
+   "body": "Makes sense. I'll ask the UG Scheduler today and let you know.",
+   "faculty_id": "699749fc-2f0d-5ab2-955b-a70e41a43389",
+   "term_id": "2026-27-S2",
+   "at": "2026-12-13T12:05:00",
+   "read_at": null
+  }
+ ],
  "queries": [
   {
    "id": "465368f5-d587-5d88-a563-537e750ef474",

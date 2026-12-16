@@ -520,3 +520,27 @@ table.data.compact td, table.data.compact th { padding: .35rem .5rem; }
 @media (max-width: 640px) { .scope-switch { display: flex; } .scope-switch .seg-btn { flex: 1; } .whoami { font-size: .9rem; } }
 .toolbar .inline-field { max-width: 100%; min-width: 0; flex-wrap: wrap; }
 .toolbar .inline-field select { max-width: min(100%, 24rem); }
+
+/* ---------------------------------------------------------------- Messages between coordinators */
+.nav-n { display: inline-block; min-width: 1.3em; padding: 0 .35em; margin-left: .25rem; border-radius: 999px; background: var(--red); color: #fff; font: 700 .75rem/1.4 var(--body); text-align: center; }
+.msg-layout { display: grid; grid-template-columns: minmax(14rem, 20rem) 1fr; gap: 1rem; align-items: start; }
+.msg-people ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.msg-person { width: 100%; text-align: left; display: flex; flex-direction: column; gap: .15rem; padding: .6rem .7rem; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; font: inherit; color: var(--blue-ink); min-height: 44px; }
+.msg-person:hover { border-color: var(--blue); }
+.msg-person.is-on { border-color: var(--blue); background: var(--blue-soft); box-shadow: inset 4px 0 0 var(--blue); }
+.msg-name { font-weight: 700; }
+.msg-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-thread h2 { margin-top: 0; }
+.bubbles { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: .6rem; max-height: 55vh; overflow-y: auto; }
+.bubble { max-width: min(36rem, 85%); padding: .6rem .8rem; border-radius: 14px; }
+.bubble p { margin: .1rem 0 .3rem; white-space: pre-wrap; }
+.bubble-them { align-self: flex-start; background: var(--grey-soft); border-bottom-left-radius: 4px; }
+.bubble-me { align-self: flex-end; background: var(--blue-soft); border-bottom-right-radius: 4px; }
+.bubble-about { display: block; font-size: .8rem; color: var(--blue-deep); border-bottom: 1px dashed #9AA9C9; padding-bottom: .2rem; margin-bottom: .2rem; }
+.msg-compose { border-top: 1.5px solid var(--line); padding-top: .8rem; }
+.also { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: center; margin: .4rem 0; }
+.also-item { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+@media (max-width: 760px) { .msg-layout { grid-template-columns: 1fr; } .bubble { max-width: 95%; } }
+.msg-people, .msg-thread, .msg-people li { min-width: 0; }
+.msg-person { overflow: hidden; }
+.msg-person > span { max-width: 100%; }

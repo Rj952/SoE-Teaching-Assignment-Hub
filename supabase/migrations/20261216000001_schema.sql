@@ -263,6 +263,19 @@ create table public.coordination_notes (
 );
 create index coordination_notes_fac on public.coordination_notes(faculty_id, term_id);
 
+-- Direct messages between programme coordinators. Optionally tagged with the lecturer and term they are about.
+create table public.direct_messages (
+  id uuid primary key default gen_random_uuid(),
+  from_user_id uuid not null references public.app_users(id),
+  to_user_id uuid not null references public.app_users(id),
+  body text not null check (char_length(body) <= 4000),
+  faculty_id uuid references public.faculty(id),
+  term_id text references public.terms(id),
+  at timestamptz not null default now(),
+  read_at timestamptz
+);
+create index direct_messages_to on public.direct_messages(to_user_id, read_at);
+
 create table public.notifications (
   id uuid primary key default gen_random_uuid(),
   recipient_user_id uuid not null references public.app_users(id) on delete cascade,

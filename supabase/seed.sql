@@ -520,6 +520,10 @@ insert into public.comments (id, section_id, author_user_id, kind, body, at, sta
 insert into public.coordination_notes (id, faculty_id, term_id, author_user_id, body, at) values ('c9fe1afa-a266-55f6-b366-0bf1fb59b51f', '1ccb683a-b273-5454-a540-cf3bfba6fa53', '2026-27-S2', 'a626b9fc-4c11-502d-8b6d-ad166baf5e95', 'Dr. Campbell is on 4 courses this semester across SEC, LEAD and RES. Could one of the PG sections go to Dr. Patterson so we stay within the limit?', '2026-12-11T14:20:00');
 insert into public.coordination_notes (id, faculty_id, term_id, author_user_id, body, at) values ('f62e0241-752a-5f78-9130-3e51f2a9b57e', '1ccb683a-b273-5454-a540-cf3bfba6fa53', '2026-27-S2', 'b164ce24-5b0f-5e4f-abf6-272d9412504e', 'LEAD needs him for the leadership seminar. The PG Scheduler has asked the Director for an override; I will confirm once decided.', '2026-12-12T09:05:00');
 
+-- direct_messages (2)
+insert into public.direct_messages (id, from_user_id, to_user_id, body, faculty_id, term_id, at, read_at) values ('691dda6b-0bdb-57d6-a256-7a5fde0b8501', 'c18b1677-932b-59d3-906c-549c9840fe93', 'ef5b72a8-0f98-5a44-9d11-c97d0935d2bd', 'Hi Paulette, Dr. Whyte is on four courses this semester, two of them yours. Could PRI2102 go to Mrs. Barrett so LIT keeps her for the seminar?', '699749fc-2f0d-5ab2-955b-a70e41a43389', '2026-27-S2', '2026-12-13T10:10:00', '2026-12-13T12:00:00');
+insert into public.direct_messages (id, from_user_id, to_user_id, body, faculty_id, term_id, at, read_at) values ('1419cc11-b151-5e44-bddd-3fbe2dacc0be', 'ef5b72a8-0f98-5a44-9d11-c97d0935d2bd', 'c18b1677-932b-59d3-906c-549c9840fe93', 'Makes sense. I''ll ask the UG Scheduler today and let you know.', '699749fc-2f0d-5ab2-955b-a70e41a43389', '2026-27-S2', '2026-12-13T12:05:00', null);
+
 -- queries (1)
 insert into public.queries (id, faculty_id, target_table, target_id, body, status, at, response) values ('465368f5-d587-5d88-a563-537e750ef474', 'dde1dfa9-561b-5228-bcfc-d8cbede94ea5', 'sections', '400be8ab-a1d0-5c3d-93c4-d89a997fc6af', 'I was told this would be online, not blended. Can you confirm?', 'open', '2026-12-13T08:45:00', null);
 

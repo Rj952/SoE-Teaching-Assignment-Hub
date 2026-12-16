@@ -57,7 +57,7 @@ export function scopeFor(db, userId, opts = {}) {
     const mySecIds = new Set(mySecs.map(s => s.id));
     S.overrides = db.overrides.filter(o => (o.section_ids || []).some(id => mySecIds.has(id)) || o.requested_by === userId).map(x => ({ ...x }));
     // Directory names only, so messages and notes show who wrote them.
-    S.users = db.users.map(u => (u.id === userId ? { ...u } : { id: u.id, full_name: u.full_name, faculty_id: u.faculty_id }));
+    S.users = db.users.map(u => (u.id === userId ? { ...u } : { id: u.id, full_name: u.full_name, faculty_id: u.faculty_id, active: u.active }));
     S.coordLinks = db.programme_coordinators.map(x => ({ ...x }));
     S.coordination_notes = (db.coordination_notes || []).filter(n => theirs.has(n.faculty_id) || n.author_user_id === userId).map(x => ({ ...x }));
   }
@@ -71,12 +71,18 @@ export function scopeFor(db, userId, opts = {}) {
     S.contractStages = db.contracts.flatMap(c => (c.section_ids || []).map(id => ({ section_id: id, status: c.status })))
       .filter(cs => { const sec = db.sections.find(x => x.id === cs.section_id); return sec && coordSec(sec); });
     S.unavailable = {};
+    // Effective course limit per lecturer and term (RPC faculty_availability): the number only, never why.
+    S.limits = {};
     for (const t of terms) {
       const term = db.terms.find(x => x.id === t);
-      S.unavailable[t] = new Set(db.leave.filter(l => l.is_full && l.status === 'approved' &&
-        l.start_date <= term.end_date && l.end_date >= term.start_date).map(l => l.faculty_id));
+      const inTerm = l => l.status === 'approved' && l.start_date <= term.end_date && l.end_date >= term.start_date;
+      S.unavailable[t] = new Set(db.leave.filter(l => l.is_full && inTerm(l)).map(l => l.faculty_id));
+      S.limits[t] = new Map(db.faculty.filter(f => f.active).map(f => [f.id, Math.max(0, db.settings.course_limit -
+        db.leave.filter(l => !l.is_full && l.faculty_id === f.id && inTerm(l)).reduce((a, l) => a + (l.courses_released || 0), 0))]));
     }
   }
+  // Direct messages: only the ones I sent or received.
+  S.direct_messages = (db.direct_messages || []).filter(m => m.from_user_id === userId || m.to_user_id === userId).map(x => ({ ...x }));
   return S;
 }
 
