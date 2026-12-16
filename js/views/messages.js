@@ -1,45 +1,51 @@
-// Messages: direct conversations between programme coordinators (UG <-> PG).
+// Messages: direct conversations between programme coordinators (UG <-> PG), and between the Director and coordinators.
 // A message can be tagged with the lecturer and term it is about, so both sides know the context.
 import { esc, $, on, toast, opt } from '../ui.js';
-import { facName, termLabel, fmtDateTime } from '../rules.js';
+import { facName, termLabel, fmtDateTime, loadOf } from '../rules.js';
 
 export const unreadMessages = S => (S.direct_messages || []).filter(m => m.to_user_id === S.me.id && !m.read_at).length;
 
-export function coordinatorsList(S) {
+// People this user can message: other coordinators and the Director (for a coordinator); every coordinator (for the Director).
+export function coordinatorsList(S, role) {
   const links = S.coordLinks || S.programme_coordinators || [];
-  const ids = [...new Set(links.map(l => l.user_id))].filter(id => id !== S.me.id && S.ix.user.has(id) && S.ix.user.get(id).active !== false);
-  return ids.map(id => {
+  const active = id => id !== S.me.id && S.ix.user.has(id) && S.ix.user.get(id).active !== false;
+  const coords = [...new Set(links.map(l => l.user_id))].filter(active).map(id => {
     const progs = links.filter(l => l.user_id === id).map(l => S.ix.prog.get(l.programme_id)).filter(Boolean);
-    return { id, name: S.ix.user.get(id).full_name, progs, levels: [...new Set(progs.map(p => p.level))] };
-  }).sort((a, b) => a.levels.join().localeCompare(b.levels.join()) || a.name.localeCompare(b.name));
+    return { id, name: S.ix.user.get(id).full_name, progs, levels: [...new Set(progs.map(p => p.level))], director: false };
+  });
+  const dirIds = S.directorIds || (S.user_roles || []).filter(r => r.role === 'director').map(r => r.user_id);
+  const dirs = role === 'director' ? [] : [...new Set(dirIds)].filter(active).map(id => ({ id, name: S.ix.user.get(id).full_name, progs: [], levels: [], director: true }));
+  return [...dirs, ...coords.sort((a, b) => a.levels.join().localeCompare(b.levels.join()) || a.name.localeCompare(b.name))];
 }
 
 export function render(App, el) {
   const S = App.S;
   const st = App.state.msg || (App.state.msg = { with: '', about: '' });
-  const people = coordinatorsList(S);
+  const people = coordinatorsList(S, App.role);
   const msgs = S.direct_messages || [];
   const convo = id => msgs.filter(m => (m.from_user_id === id && m.to_user_id === S.me.id) || (m.from_user_id === S.me.id && m.to_user_id === id)).sort((a, b) => a.at.localeCompare(b.at));
   const unreadFrom = id => msgs.filter(m => m.from_user_id === id && m.to_user_id === S.me.id && !m.read_at).length;
   const last = id => convo(id).slice(-1)[0];
   // Most recent conversation first; then everyone else.
-  people.sort((a, b) => (last(b.id)?.at || '').localeCompare(last(a.id)?.at || ''));
+  people.sort((a, b) => (b.director - a.director) || (last(b.id)?.at || '').localeCompare(last(a.id)?.at || ''));
   if (!st.with || !people.some(p => p.id === st.with)) st.with = (people.find(p => last(p.id)) || people[0])?.id || '';
   const sel = people.find(p => p.id === st.with);
   const thread = sel ? convo(sel.id) : [];
   const facOpts = (S.facultyNames || S.faculty || []).slice().sort((a, b) => a.full_name.localeCompare(b.full_name));
 
-  el.innerHTML = `<p class="lede-sm">Message any other programme coordinator directly, at either level. Tag a lecturer to show what the message is about; their course count this term appears with it.</p>
+  const isDir = App.role === 'director';
+  const who = p => p.director ? '<span class="chip chip-key">Director / Head</span>' : p.progs.map(g => `<span class="lvl lvl-${g.level}">${g.level}</span> ${esc(g.code)}`).join(' · ');
+  el.innerHTML = `<p class="lede-sm">${isDir ? 'Message any programme coordinator directly, at either level.' : 'Message the Director or any other programme coordinator directly, at either level.'} Tag a lecturer to show what the message is about; their course count this term appears with it. Only the two people in a conversation can read it.</p>
   <div class="msg-layout">
-    <nav class="msg-people" aria-label="Coordinators">
-      <h2 class="h3">Coordinators</h2>
+    <nav class="msg-people" aria-label="${isDir ? 'Coordinators' : 'Director and coordinators'}">
+      <h2 class="h3">${isDir ? 'Coordinators' : 'Director and coordinators'}</h2>
       <ul>${people.map(p => { const u = unreadFrom(p.id); const l = last(p.id); return `<li><button class="msg-person ${p.id === st.with ? 'is-on' : ''}" data-with="${p.id}" ${p.id === st.with ? 'aria-current="true"' : ''}>
         <span class="msg-name">${esc(p.name)}${u ? ` <span class="tab-n tab-n-red" aria-label="${u} unread">${u}</span>` : ''}</span>
-        <span class="small">${p.progs.map(g => `<span class="lvl lvl-${g.level}">${g.level}</span> ${esc(g.code)}`).join(' · ')}</span>
+        <span class="small">${who(p)}</span>
         ${l ? `<span class="small muted msg-preview">${l.from_user_id === S.me.id ? 'You: ' : ''}${esc(l.body.slice(0, 60))}${l.body.length > 60 ? '…' : ''}</span>` : ''}</button></li>`; }).join('')}</ul>
     </nav>
     <section class="msg-thread panel" aria-labelledby="msg-h">
-      ${sel ? `<h2 id="msg-h">${esc(sel.name)} <span class="small muted">${sel.progs.map(g => `${esc(g.code)} (${g.level})`).join(', ')}</span></h2>
+      ${sel ? `<h2 id="msg-h">${esc(sel.name)} <span class="small muted">${sel.director ? 'Director / Head' : sel.progs.map(g => `${esc(g.code)} (${g.level})`).join(', ')}</span></h2>
       <ol class="bubbles" aria-live="polite">${thread.length ? thread.map(m => bubble(S, m)).join('') : '<li class="muted small">No messages yet. Say hello.</li>'}</ol>
       <form id="msg-form" class="msg-compose">
         <div class="grid2">
@@ -48,7 +54,7 @@ export function render(App, el) {
         </div>
         <label class="field"><span class="field-label">Message to ${esc(sel.name)}</span><textarea name="body" rows="3" required maxlength="4000"></textarea></label>
         <button class="btn btn-primary">Send</button>
-      </form>` : '<p>No other coordinators are set up yet.</p>'}
+      </form>` : '<p>No one to message yet.</p>'}
     </section>
   </div>`;
 
@@ -70,7 +76,7 @@ function bubble(S, m) {
   const mine = m.from_user_id === S.me.id;
   let about = '';
   if (m.faculty_id) {
-    const lim = S.limits?.[m.term_id]?.get(m.faculty_id) ?? S.settings.course_limit;
+    const lim = m.term_id && S.ix.fac.has(m.faculty_id) ? loadOf(S, m.faculty_id, m.term_id).limit : (S.limits?.[m.term_id]?.get(m.faculty_id) ?? S.settings.course_limit);
     const n = m.term_id ? (S.ix.secByTermFac.get(m.term_id + '|' + m.faculty_id) || []).length : null;
     about = `<span class="bubble-about">About <b>${esc(facName(S, m.faculty_id))}</b>${m.term_id ? ` · ${esc(termLabel(S, m.term_id))} · ${n} of ${lim} courses` : ''}</span>`;
   }

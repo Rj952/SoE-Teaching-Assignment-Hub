@@ -26,7 +26,7 @@ const NAV = {
   system_admin: ['people', 'audit'],
   ug_scheduler: ['board', 'load', 'rooms', 'contracts', 'archive', 'audit'],
   pg_scheduler: ['board', 'load', 'rooms', 'contracts', 'archive', 'audit'],
-  director: ['director', 'board', 'load', 'rooms', 'contracts', 'records', 'archive', 'audit'],
+  director: ['director', 'messages', 'board', 'load', 'rooms', 'contracts', 'records', 'archive', 'audit'],
   contracts_officer: ['contracts', 'records', 'archive'],
   coordinator: ['coordinator', 'messages', 'archive'],
   faculty: ['mine'],

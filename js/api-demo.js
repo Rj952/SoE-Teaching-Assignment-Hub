@@ -3,7 +3,7 @@
 import { scopeFor, rolesOf } from './policy.js';
 import { index, checkSection, SENDABLE, today, workingDaysSince, loadOf, dutiesFor, fullLeaveIn, overlaps, levelOf } from './rules.js';
 
-const KEY = 'soe-hub-demo-v5';
+const KEY = 'soe-hub-demo-v6';
 export const ROLES = ['system_admin', 'director', 'ug_scheduler', 'pg_scheduler', 'contracts_officer', 'coordinator', 'faculty'];
 // Roles that carry wide access: the Director is told whenever someone gains or loses one.
 const SENSITIVE = ['system_admin', 'director', 'ug_scheduler', 'pg_scheduler', 'contracts_officer'];
@@ -13,6 +13,8 @@ const now = () => new Date().toISOString().slice(0, 19);
 export class DemoBackend {
   mode = 'demo';
   async init() {
+    // Remove demo data saved by older versions of the app.
+    for (const k of Object.keys(localStorage)) if (k.startsWith('soe-hub-demo-') && k !== KEY) localStorage.removeItem(k);
     const raw = localStorage.getItem(KEY);
     if (raw) { this.db = JSON.parse(raw); return; }
     const r = await fetch('data/seed.json', { cache: 'no-cache' });
@@ -368,9 +370,12 @@ export class DemoBackend {
     return !!u && u.active !== false && rolesOf(this.db, uid).includes('coordinator');
   }
   async sendDirectMessage(toUserId, body, about = {}) {
-    this.must(this.isActiveCoordinator(this.uid), 'Only programme coordinators can send direct messages.');
-    this.must(this.isActiveCoordinator(toUserId), 'You can message other programme coordinators only.');
-    this.must(toUserId !== this.uid, 'Choose another coordinator.');
+    // Allowed: coordinator <-> coordinator, and Director <-> coordinator.
+    const fromC = this.isActiveCoordinator(this.uid), fromD = this.isActiveDirector(this.uid);
+    const toC = this.isActiveCoordinator(toUserId), toD = this.isActiveDirector(toUserId);
+    this.must(fromC || fromD, 'Only programme coordinators and the Director can send direct messages.');
+    this.must(toUserId !== this.uid, 'Choose someone else.');
+    this.must(toC || (fromC && toD), fromD ? 'The Director can message programme coordinators.' : 'You can message other programme coordinators and the Director.');
     this.must(body && body.trim(), 'Write a message.');
     const m = { id: uuid(), from_user_id: this.uid, to_user_id: toUserId, body: body.trim().slice(0, 4000),
       faculty_id: about.faculty_id || null, term_id: about.term_id || null, at: now(), read_at: null };
@@ -380,6 +385,10 @@ export class DemoBackend {
     this.notify(toUserId, 'direct_message', `Message from ${me}${fac ? ` about ${fac}` : ''}: ${m.body.slice(0, 120)}`, 'direct_messages', m.id);
     this.persist();
     return m;
+  }
+  isActiveDirector(uid) {
+    const u = this.db.users.find(x => x.id === uid);
+    return !!u && u.active !== false && rolesOf(this.db, uid).includes('director');
   }
   async markMessagesRead(fromUserId) {
     for (const m of this.db.direct_messages || []) if (m.to_user_id === this.uid && m.from_user_id === fromUserId && !m.read_at) m.read_at = now();

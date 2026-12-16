@@ -546,6 +546,9 @@ direct_messages = [
     {"id": uid("dm:2"), "from_user_id": UF["F08"]["id"], "to_user_id": UF["F12"]["id"],
      "body": "Makes sense. I'll ask the UG Scheduler today and let you know.",
      "faculty_id": FAC["F02"]["id"], "term_id": T, "at": "2026-12-13T12:05:00", "read_at": None},
+    {"id": uid("dm:3"), "from_user_id": U_DIR["id"], "to_user_id": UF["F08"]["id"],
+     "body": "Paulette, before I decide on Dr. Francis for PRI2103: his partial release brings his limit to 2. Is there anyone else who could cover science methods?",
+     "faculty_id": FAC["F07"]["id"], "term_id": T, "at": "2026-12-15T15:30:00", "read_at": None},
 ]
 queries = [
     {"id": uid("q:1"), "faculty_id": FAC["F15"]["id"], "target_table": "sections",

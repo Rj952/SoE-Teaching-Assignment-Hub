@@ -7207,6 +7207,16 @@
    "term_id": "2026-27-S2",
    "at": "2026-12-13T12:05:00",
    "read_at": null
+  },
+  {
+   "id": "d3b5de61-110c-560a-b84d-b796041097c6",
+   "from_user_id": "3a65f626-f01b-5da0-a863-31f1d2069da2",
+   "to_user_id": "ef5b72a8-0f98-5a44-9d11-c97d0935d2bd",
+   "body": "Paulette, before I decide on Dr. Francis for PRI2103: his partial release brings his limit to 2. Is there anyone else who could cover science methods?",
+   "faculty_id": "783ec85a-9e41-5f92-9ac5-c097b46be787",
+   "term_id": "2026-27-S2",
+   "at": "2026-12-15T15:30:00",
+   "read_at": null
   }
  ],
  "queries": [

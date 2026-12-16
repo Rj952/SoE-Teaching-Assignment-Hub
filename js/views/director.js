@@ -53,10 +53,12 @@ function queue(App, el) {
           <button class="btn btn-danger" value="declined">Decline</button>
           <button class="btn" value="more_info">Ask for more info</button>
           <button type="button" class="btn btn-ghost" data-fac="${o.faculty_id}">Open lecturer details</button>
+          ${S.programme_coordinators.filter(p => p.programme_id === c.programme_id).map(p => `<button type="button" class="btn btn-ghost" data-dm="${p.user_id}" data-dmfac="${o.faculty_id}">Message ${esc(S.ix.user.get(p.user_id)?.full_name || 'coordinator')} (${esc(S.ix.prog.get(c.programme_id)?.code || '')})</button>`).join('')}
         </div></form>
     </article>`;
   }).join('') : emptyState('No override requests are waiting for you.');
   on(el, 'click', '[data-fac]', (e, b) => facultyDrill(App, b.dataset.fac, App.term));
+  on(el, 'click', '[data-dm]', (e, b) => { App.state.msg = { with: b.dataset.dm, about: b.dataset.dmfac || '' }; App.go('messages'); });
   $$('form.decide', el).forEach(f => f.addEventListener('submit', async e => {
     e.preventDefault();
     const decision = e.submitter.value; const comment = f.comment.value.trim();
