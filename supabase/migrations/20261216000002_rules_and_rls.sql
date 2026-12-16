@@ -293,7 +293,7 @@ begin
   perform public.notify_role('director', 'override_request', 'More information added to the override request for ' || public.section_label(s.id) || '.', 'overrides', p_override);
 end $$;
 
--- Direct messages: coordinator <-> coordinator, and Director <-> coordinator.
+-- Direct messages: coordinator <-> coordinator, and coordinator <-> Director or UG/PG Scheduler.
 create or replace function public.is_active_with_role(p_user uuid, p_role text) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.app_users u join public.user_roles r on r.user_id = u.id
@@ -303,13 +303,16 @@ create or replace function public.send_direct_message(p_to uuid, p_body text, p_
 returns uuid language plpgsql security definer set search_path = public as $$
 declare v_id uuid; v_me text; v_fac text; v_from uuid := public.app_uid();
   from_c boolean := public.is_active_with_role(public.app_uid(), 'coordinator');
-  from_d boolean := public.is_active_with_role(public.app_uid(), 'director');
+  -- "staff" = Director or UG/PG Scheduler
+  from_d boolean := public.is_active_with_role(public.app_uid(), 'director') or public.is_active_with_role(public.app_uid(), 'ug_scheduler')
+                    or public.is_active_with_role(public.app_uid(), 'pg_scheduler');
   to_c boolean := public.is_active_with_role(p_to, 'coordinator');
-  to_d boolean := public.is_active_with_role(p_to, 'director');
+  to_d boolean := public.is_active_with_role(p_to, 'director') or public.is_active_with_role(p_to, 'ug_scheduler')
+                  or public.is_active_with_role(p_to, 'pg_scheduler');
 begin
-  if not (from_c or from_d) then raise exception 'Only programme coordinators and the Director can send direct messages'; end if;
+  if not (from_c or from_d) then raise exception 'Only programme coordinators, schedulers and the Director can send direct messages'; end if;
   if p_to = v_from or not (to_c or (from_c and to_d)) then
-    raise exception 'You can message programme coordinators, and coordinators can also message the Director'; end if;
+    raise exception 'You can message programme coordinators; coordinators can also message the schedulers and the Director'; end if;
   if coalesce(trim(p_body), '') = '' then raise exception 'Write a message'; end if;
   insert into public.direct_messages (from_user_id, to_user_id, body, faculty_id, term_id)
   values (v_from, p_to, left(trim(p_body), 4000), p_faculty, p_term) returning id into v_id;
@@ -594,7 +597,7 @@ create policy self_or_overview on public.app_users for select to authenticated
   using (auth_user_id = auth.uid() or public.is_overview() or public.has_role('contracts_officer') or public.has_role('system_admin')
          or public.has_role('coordinator'));  -- coordinators: staff directory, so note and message authors show by name
 create policy own_roles on public.user_roles for select to authenticated using (user_id = public.app_uid() or public.is_overview() or public.has_role('system_admin')
-  or (role = 'director' and public.has_role('coordinator')));  -- coordinators can see who the Director is, to message them
+  or (role in ('director','ug_scheduler','pg_scheduler') and public.has_role('coordinator')));  -- coordinators can see who to message
 create policy own_links on public.programme_coordinators for select to authenticated using (user_id = public.app_uid() or public.is_overview() or public.has_role('system_admin') or public.has_role('coordinator'));
 -- No direct insert/update/delete on people tables: the System Administrator uses RPC admin_save_person.
 

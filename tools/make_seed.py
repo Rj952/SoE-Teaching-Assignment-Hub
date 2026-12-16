@@ -549,6 +549,9 @@ direct_messages = [
     {"id": uid("dm:3"), "from_user_id": U_DIR["id"], "to_user_id": UF["F08"]["id"],
      "body": "Paulette, before I decide on Dr. Francis for PRI2103: his partial release brings his limit to 2. Is there anyone else who could cover science methods?",
      "faculty_id": FAC["F07"]["id"], "term_id": T, "at": "2026-12-15T15:30:00", "read_at": None},
+    {"id": uid("dm:4"), "from_user_id": U_UGS["id"], "to_user_id": UF["F09"]["id"],
+     "body": "Winston, SEC3103 still has Dr. Campbell over the limit. If the override is declined, would Mr. Ferguson be acceptable for that section?",
+     "faculty_id": FAC["F01"]["id"], "term_id": T, "at": "2026-12-16T08:40:00", "read_at": None},
 ]
 queries = [
     {"id": uid("q:1"), "faculty_id": FAC["F15"]["id"], "target_table": "sections",

@@ -11,10 +11,17 @@ export function coordinatorsList(S, role) {
   const active = id => id !== S.me.id && S.ix.user.has(id) && S.ix.user.get(id).active !== false;
   const coords = [...new Set(links.map(l => l.user_id))].filter(active).map(id => {
     const progs = links.filter(l => l.user_id === id).map(l => S.ix.prog.get(l.programme_id)).filter(Boolean);
-    return { id, name: S.ix.user.get(id).full_name, progs, levels: [...new Set(progs.map(p => p.level))], director: false };
+    return { id, name: S.ix.user.get(id).full_name, progs, levels: [...new Set(progs.map(p => p.level))], director: 0 };
   });
-  const dirIds = S.directorIds || (S.user_roles || []).filter(r => r.role === 'director').map(r => r.user_id);
-  const dirs = role === 'director' ? [] : [...new Set(dirIds)].filter(active).map(id => ({ id, name: S.ix.user.get(id).full_name, progs: [], levels: [], director: true }));
+  // Coordinators also see the Director and the UG/PG schedulers; staff see coordinators only.
+  const staffRows = S.staffRoles || (S.user_roles || []).filter(r => ['director', 'ug_scheduler', 'pg_scheduler'].includes(r.role));
+  const LABEL = { director: 'Director / Head', ug_scheduler: 'UG Scheduler', pg_scheduler: 'PG Scheduler' };
+  const isCoord = role === 'coordinator';
+  const staffIds = isCoord ? [...new Set(staffRows.map(r => r.user_id))].filter(active) : [];
+  const dirs = staffIds.map(id => {
+    const rs = staffRows.filter(r => r.user_id === id).map(r => r.role);
+    return { id, name: S.ix.user.get(id).full_name, progs: [], levels: [], director: rs.includes('director') ? 2 : 1, staffLabel: rs.map(r => LABEL[r]).join(' + ') };
+  }).sort((a, b) => b.director - a.director || a.staffLabel.localeCompare(b.staffLabel));
   return [...dirs, ...coords.sort((a, b) => a.levels.join().localeCompare(b.levels.join()) || a.name.localeCompare(b.name))];
 }
 
@@ -33,19 +40,19 @@ export function render(App, el) {
   const thread = sel ? convo(sel.id) : [];
   const facOpts = (S.facultyNames || S.faculty || []).slice().sort((a, b) => a.full_name.localeCompare(b.full_name));
 
-  const isDir = App.role === 'director';
-  const who = p => p.director ? '<span class="chip chip-key">Director / Head</span>' : p.progs.map(g => `<span class="lvl lvl-${g.level}">${g.level}</span> ${esc(g.code)}`).join(' · ');
-  el.innerHTML = `<p class="lede-sm">${isDir ? 'Message any programme coordinator directly, at either level.' : 'Message the Director or any other programme coordinator directly, at either level.'} Tag a lecturer to show what the message is about; their course count this term appears with it. Only the two people in a conversation can read it.</p>
+  const isDir = App.role !== 'coordinator';
+  const who = p => p.director ? `<span class="chip ${p.director === 2 ? 'chip-key' : 'chip-role'}">${esc(p.staffLabel)}</span>` : p.progs.map(g => `<span class="lvl lvl-${g.level}">${g.level}</span> ${esc(g.code)}`).join(' · ');
+  el.innerHTML = `<p class="lede-sm">${isDir ? 'Message any programme coordinator directly, at either level.' : 'Message the Director, the UG and PG Schedulers, or any other programme coordinator directly.'} Tag a lecturer to show what the message is about; their course count this term appears with it. Only the two people in a conversation can read it.</p>
   <div class="msg-layout">
-    <nav class="msg-people" aria-label="${isDir ? 'Coordinators' : 'Director and coordinators'}">
-      <h2 class="h3">${isDir ? 'Coordinators' : 'Director and coordinators'}</h2>
+    <nav class="msg-people" aria-label="${isDir ? 'Coordinators' : 'Director, schedulers and coordinators'}">
+      <h2 class="h3">${isDir ? 'Coordinators' : 'Director, schedulers and coordinators'}</h2>
       <ul>${people.map(p => { const u = unreadFrom(p.id); const l = last(p.id); return `<li><button class="msg-person ${p.id === st.with ? 'is-on' : ''}" data-with="${p.id}" ${p.id === st.with ? 'aria-current="true"' : ''}>
         <span class="msg-name">${esc(p.name)}${u ? ` <span class="tab-n tab-n-red" aria-label="${u} unread">${u}</span>` : ''}</span>
         <span class="small">${who(p)}</span>
         ${l ? `<span class="small muted msg-preview">${l.from_user_id === S.me.id ? 'You: ' : ''}${esc(l.body.slice(0, 60))}${l.body.length > 60 ? '…' : ''}</span>` : ''}</button></li>`; }).join('')}</ul>
     </nav>
     <section class="msg-thread panel" aria-labelledby="msg-h">
-      ${sel ? `<h2 id="msg-h">${esc(sel.name)} <span class="small muted">${sel.director ? 'Director / Head' : sel.progs.map(g => `${esc(g.code)} (${g.level})`).join(', ')}</span></h2>
+      ${sel ? `<h2 id="msg-h">${esc(sel.name)} <span class="small muted">${sel.director ? esc(sel.staffLabel) : sel.progs.map(g => `${esc(g.code)} (${g.level})`).join(', ')}</span></h2>
       <ol class="bubbles" aria-live="polite">${thread.length ? thread.map(m => bubble(S, m)).join('') : '<li class="muted small">No messages yet. Say hello.</li>'}</ol>
       <form id="msg-form" class="msg-compose">
         <div class="grid2">

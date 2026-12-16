@@ -257,12 +257,16 @@ export async function sectionDialog(App, s, { readOnly = false } = {}) {
     ${s?.suggested_faculty_id ? `<p class="small">Coordinator suggested: <b>${esc(facName(S, s.suggested_faculty_id))}</b></p>` : ''}
     ${s && s.faculty_id ? loadSummary(S, s.faculty_id, termId) : ''}
     ${ack.length ? `<details><summary>Acknowledged warnings (${ack.length})</summary><ul class="small">${ack.map(a => `<li>${esc(a.msg)} · ${esc(S.ix.user.get(a.by)?.full_name || '')} ${fmtDateTime(a.at)}</li>`).join('')}</ul></details>` : ''}
-    ${s ? `<h3 class="h3">Thread with coordinator</h3>${commentsHtml(S, comments)}
+    ${s ? `<h3 class="h3">Thread with coordinator</h3>${dmButtons(App, s)}${commentsHtml(S, comments)}
       ${!readOnly || App.role === 'director' ? `<label class="field"><span class="field-label">Reply</span><textarea name="reply" rows="2"></textarea></label>` : ''}` : ''}`;
   const actions = readOnly
     ? [{ label: 'Close', value: 'close' }, ...(App.role === 'director' ? [{ label: 'Post reply', value: 'reply', primary: true }] : [])]
     : [{ label: 'Cancel', value: 'cancel', noValidate: true }, ...(s ? [{ label: 'Post reply only', value: 'reply', noValidate: true }] : []), { label: 'Save', value: 'save', primary: true }];
-  const r = await modal({ title: s ? `${c.code} Section ${s.section_no}: ${c.title}` : 'New section', body, wide: true, actions });
+  const r = await modal({ title: s ? `${c.code} Section ${s.section_no}: ${c.title}` : 'New section', body, wide: true, actions,
+    onOpen: api => api.el.addEventListener('click', e => {
+      const b = e.target.closest('[data-dm-coord]'); if (!b) return;
+      App.state.msg = { with: b.dataset.dmCoord, about: b.dataset.dmfac || '' }; api.el.close('cancel'); App.go('messages');
+    }) });
   if (r.value === 'reply' && r.data.reply?.trim()) { await App.be.addComment(s.id, 'comment', r.data.reply.trim()); toast('Reply posted.'); return App.refresh(); }
   if (r.value !== 'save') return;
   const d = r.data;
@@ -287,6 +291,15 @@ function loadSummary(S, fid, termId) {
     ${L.count}/${L.limit} courses (UG ${L.ug}, PG ${L.pg})${L.released ? `, partial release of ${L.released}` : ''} ·
     ${L.duty.sup.length} supervisees, ${L.duty.duties.length} duties = ${L.duty.unset ? 'weightings not set' : L.duty.credit + ' course-equivalents'} ·
     total ${L.total}${L.threshold != null && L.threshold !== '' ? ` (threshold ${L.threshold})` : ''}</div>`;
+}
+
+// "Message coordinator": a private message to the programme's coordinator(s), outside the section thread.
+function dmButtons(App, s) {
+  if (!['ug_scheduler', 'pg_scheduler', 'director'].includes(App.role)) return '';
+  const S = App.S; const c = courseOf(S, s);
+  const ids = S.programme_coordinators.filter(p => p.programme_id === c.programme_id).map(p => p.user_id).filter(id => id !== S.me.id && S.ix.user.get(id)?.active !== false);
+  if (!ids.length) return '';
+  return `<p class="small">The thread below is shared on this section. For a private message: ${ids.map(id => `<button type="button" class="btn btn-sm btn-ghost" data-dm-coord="${id}" data-dmfac="${s.faculty_id || ''}">Message ${esc(S.ix.user.get(id)?.full_name || 'coordinator')}</button>`).join(' ')}</p>`;
 }
 
 export function commentsHtml(S, comments) {

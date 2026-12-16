@@ -7217,6 +7217,16 @@
    "term_id": "2026-27-S2",
    "at": "2026-12-15T15:30:00",
    "read_at": null
+  },
+  {
+   "id": "8d248e0c-2cc8-5f59-894a-fffc20a16fb3",
+   "from_user_id": "14b70a15-46ab-5323-b7a4-9b8178f43060",
+   "to_user_id": "a626b9fc-4c11-502d-8b6d-ad166baf5e95",
+   "body": "Winston, SEC3103 still has Dr. Campbell over the limit. If the override is declined, would Mr. Ferguson be acceptable for that section?",
+   "faculty_id": "1ccb683a-b273-5454-a540-cf3bfba6fa53",
+   "term_id": "2026-27-S2",
+   "at": "2026-12-16T08:40:00",
+   "read_at": null
   }
  ],
  "queries": [

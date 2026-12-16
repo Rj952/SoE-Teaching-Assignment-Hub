@@ -544,3 +544,4 @@ table.data.compact td, table.data.compact th { padding: .35rem .5rem; }
 .msg-people, .msg-thread, .msg-people li { min-width: 0; }
 .msg-person { overflow: hidden; }
 .msg-person > span { max-width: 100%; }
+.msg-person.is-on .chip-role { background: #fff; }

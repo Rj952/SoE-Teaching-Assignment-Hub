@@ -50,7 +50,7 @@ export class SupabaseBackend {
     for (const k of ['start_time', 'end_time']) for (const s of S.sections) if (s[k]) s[k] = s[k].slice(0, 5);
     if (S.roles.includes('coordinator')) {
       S.coordLinks = S.programme_coordinators;
-      S.directorIds = S.user_roles.filter(r => r.role === 'director').map(r => r.user_id);
+      S.staffRoles = S.user_roles.filter(r => ['director', 'ug_scheduler', 'pg_scheduler'].includes(r.role));
       S.facultyNames = await this.rpc('my_programme_faculty_names');
       S.unavailable = {}; S.limits = {};
       const active = S.terms.filter(t => t.end_date >= today());

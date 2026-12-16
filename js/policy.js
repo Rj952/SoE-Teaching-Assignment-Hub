@@ -59,8 +59,8 @@ export function scopeFor(db, userId, opts = {}) {
     // Directory names only, so messages and notes show who wrote them.
     S.users = db.users.map(u => (u.id === userId ? { ...u } : { id: u.id, full_name: u.full_name, faculty_id: u.faculty_id, active: u.active }));
     S.coordLinks = db.programme_coordinators.map(x => ({ ...x }));
-    // Who the Director is, so coordinators can message them.
-    S.directorIds = db.user_roles.filter(r => r.role === 'director').map(r => r.user_id);
+    // Who the Director and the schedulers are, so coordinators can message them.
+    S.staffRoles = db.user_roles.filter(r => ['director', 'ug_scheduler', 'pg_scheduler'].includes(r.role)).map(x => ({ ...x }));
     S.coordination_notes = (db.coordination_notes || []).filter(n => theirs.has(n.faculty_id) || n.author_user_id === userId).map(x => ({ ...x }));
   }
   if (overview) S.coordination_notes = (db.coordination_notes || []).map(x => ({ ...x }));

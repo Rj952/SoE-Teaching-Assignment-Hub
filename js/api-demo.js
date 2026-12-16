@@ -3,7 +3,7 @@
 import { scopeFor, rolesOf } from './policy.js';
 import { index, checkSection, SENDABLE, today, workingDaysSince, loadOf, dutiesFor, fullLeaveIn, overlaps, levelOf } from './rules.js';
 
-const KEY = 'soe-hub-demo-v6';
+const KEY = 'soe-hub-demo-v7';
 export const ROLES = ['system_admin', 'director', 'ug_scheduler', 'pg_scheduler', 'contracts_officer', 'coordinator', 'faculty'];
 // Roles that carry wide access: the Director is told whenever someone gains or loses one.
 const SENSITIVE = ['system_admin', 'director', 'ug_scheduler', 'pg_scheduler', 'contracts_officer'];
@@ -370,12 +370,13 @@ export class DemoBackend {
     return !!u && u.active !== false && rolesOf(this.db, uid).includes('coordinator');
   }
   async sendDirectMessage(toUserId, body, about = {}) {
-    // Allowed: coordinator <-> coordinator, and Director <-> coordinator.
-    const fromC = this.isActiveCoordinator(this.uid), fromD = this.isActiveDirector(this.uid);
-    const toC = this.isActiveCoordinator(toUserId), toD = this.isActiveDirector(toUserId);
-    this.must(fromC || fromD, 'Only programme coordinators and the Director can send direct messages.');
+    // Allowed pairs: coordinator <-> coordinator, and coordinator <-> Director or UG/PG Scheduler.
+    const staff = uid => this.isActiveDirector(uid) || this.isActiveScheduler(uid);
+    const fromC = this.isActiveCoordinator(this.uid), fromS = staff(this.uid);
+    const toC = this.isActiveCoordinator(toUserId), toS = staff(toUserId);
+    this.must(fromC || fromS, 'Only programme coordinators, schedulers and the Director can send direct messages.');
     this.must(toUserId !== this.uid, 'Choose someone else.');
-    this.must(toC || (fromC && toD), fromD ? 'The Director can message programme coordinators.' : 'You can message other programme coordinators and the Director.');
+    this.must(toC || (fromC && toS), fromC ? 'You can message other coordinators, the schedulers and the Director.' : 'You can message programme coordinators.');
     this.must(body && body.trim(), 'Write a message.');
     const m = { id: uuid(), from_user_id: this.uid, to_user_id: toUserId, body: body.trim().slice(0, 4000),
       faculty_id: about.faculty_id || null, term_id: about.term_id || null, at: now(), read_at: null };
@@ -385,6 +386,10 @@ export class DemoBackend {
     this.notify(toUserId, 'direct_message', `Message from ${me}${fac ? ` about ${fac}` : ''}: ${m.body.slice(0, 120)}`, 'direct_messages', m.id);
     this.persist();
     return m;
+  }
+  isActiveScheduler(uid) {
+    const u = this.db.users.find(x => x.id === uid);
+    return !!u && u.active !== false && rolesOf(this.db, uid).some(r => r === 'ug_scheduler' || r === 'pg_scheduler');
   }
   isActiveDirector(uid) {
     const u = this.db.users.find(x => x.id === uid);
